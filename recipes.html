@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>美食食谱 - 分享你的美食故事</title>
+    <style>
+        :root {
+            --primary-color: #ff6b6b;
+            --secondary-color: #4ecdc4;
+            --accent-color: #45b7d1;
+            --text-color: #2c3e50;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --border-color: #e9ecef;
+            --shadow: 0 2px 10px rgba(0,0,0,0.1);
+            --gradient-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --app-bg: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--app-bg);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: var(--gradient-bg);
+            padding: 1rem 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+            background: linear-gradient(45deg, #fff, #f0f0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn.primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn.primary:hover {
+            background: #e55a5a;
+            transform: translateY(-2px);
+        }
+
+        .btn.ghost {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn.ghost:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .main-content {
+            padding: 2rem 0;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: var(--gradient-bg);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-header p {
+            font-size: 1.1rem;
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .tab {
+            padding: 0.8rem 1.5rem;
+            background: rgba(255, 255, 255, 0.8);
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab.active {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .tab:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-1px);
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .add-recipe-btn {
+            background: var(--primary-color);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .add-recipe-btn:hover {
+            background: #e55a5a;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .recipes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .recipe-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .recipe-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .recipe-content {
+            padding: 1.5rem;
+        }
+
+        .recipe-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: var(--text-color);
+        }
+
+        .recipe-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .recipe-meta span {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            color: var(--accent-color);
+        }
+
+        .recipe-description {
+            color: #666;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .recipe-steps {
+            margin-bottom: 1rem;
+        }
+
+        .recipe-steps h4 {
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .recipe-steps ol {
+            padding-left: 1.5rem;
+        }
+
+        .recipe-steps li {
+            margin-bottom: 0.5rem;
+            color: #666;
+        }
+
+        .comments-section {
+            border-top: 1px solid var(--border-color);
+            padding-top: 1rem;
+        }
+
+        .comments-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .comments-count {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .add-comment {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .comment-input {
+            flex: 1;
+            padding: 0.8rem;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            resize: none;
+            height: 40px;
+        }
+
+        .comment-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .comment-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 0.8rem 1.2rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .comment-btn:hover {
+            background: #e55a5a;
+        }
+
+        .comments-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .comment {
+            background: #f8f9fa;
+            padding: 0.8rem;
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .comment-author {
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 0.3rem;
+        }
+
+        .comment-text {
+            color: #666;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+        }
+
+        .btn.cancel {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn.cancel:hover {
+            background: #5a6268;
+        }
+
+        .btn.submit {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn.submit:hover {
+            background: #e55a5a;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 1rem;
+            color: var(--text-color);
+        }
+
+        .empty-state p {
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 0.5rem;
+            }
+
+            .page-header h1 {
+                font-size: 2rem;
+            }
+
+            .tabs {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .recipes-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 1rem;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+        /* Floating Chatbot (match city style) */
+        .chatbot-container { position: fixed; bottom: 20px; right: 20px; z-index: 1000; }
+        .chatbot-toggle { width:60px;height:60px;border-radius:50%;background:#2563eb;color:#fff;border:none;font-size:24px;cursor:pointer;box-shadow:0 4px 12px rgba(37,99,235,.3);transition:all .3s ease; }
+        .chatbot-toggle:hover { background:#1d4ed8; transform: scale(1.1); }
+        .chatbot-window { position:absolute;bottom:80px;right:0;width:350px;height:500px;background:#fff;border:1px solid #e5e7eb;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.1);display:none;flex-direction:column;overflow:hidden; }
+        .chatbot-window.show { display:flex; }
+        .chatbot-header { background:#2563eb;color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center; }
+        .chatbot-header h3 { margin:0;font-size:1.1rem; }
+        .chatbot-close { background:none;border:none;color:#fff;font-size:20px;cursor:pointer;padding:0;width:24px;height:24px;display:flex;align-items:center;justify-content:center; }
+        .chatbot-messages { flex:1;padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:12px; }
+        .message { max-width:80%;word-wrap:break-word; }
+        .bot-message { align-self:flex-start; }
+        .user-message { align-self:flex-end; }
+        .message-content { background:#f8f9fa;padding:12px 16px;border-radius:16px;font-size:.9rem;line-height:1.4; }
+        .user-message .message-content { background:#2563eb;color:#fff; }
+        .chatbot-input { padding:16px 20px;border-top:1px solid #e5e7eb;display:flex;gap:8px; }
+        .chatbot-input input { flex:1;padding:8px 12px;border:1px solid #e5e7eb;border-radius:20px;background:#f8f9fa;color:#2c3e50;font-size:.9rem; }
+        .chatbot-input input:focus { outline:none;border-color:#2563eb; }
+        .chatbot-input button { padding:8px 16px;background:#2563eb;color:#fff;border:none;border-radius:20px;cursor:pointer;font-size:.9rem;transition:background .3s ease; }
+        .chatbot-input button:hover { background:#1d4ed8; }
+        .chatbot-bubble { position:absolute;bottom:80px;right:0;background:#2563eb;color:#fff;padding:12px 16px;border-radius:20px;max-width:250px;font-size:.9rem;box-shadow:0 4px 12px rgba(37,99,235,.3);opacity:0;transform:translateY(20px);transition:all .3s ease;pointer-events:none; }
+        .chatbot-bubble.show { opacity:1; transform:translateY(0); }
+        .chatbot-bubble.hide { opacity:0; transform:translateY(20px); }
+        @media (max-width: 768px) { .chatbot-window{width:300px;height:400px} .chatbot-container{bottom:10px;right:10px} }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="index.html" class="brand">🍽️ 美食探索</a>
+                <a href="index.html" class="btn ghost">返回首页</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="page-header">
+                <h1>美食食谱分享</h1>
+                <p>分享你学到的美味菜肴，记录你品尝过的美食体验</p>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" data-tab="learned">学到的菜</button>
+                <button class="tab" data-tab="tasted">吃到的美食</button>
+            </div>
+
+            <div class="content-section active" id="learned">
+                <button class="add-recipe-btn" onclick="openAddRecipeModal()">+ 分享我学到的菜</button>
+                <div class="recipes-grid" id="learned-recipes">
+                    <!-- 学到的菜食谱会动态加载到这里 -->
+                </div>
+            </div>
+
+            <div class="content-section" id="tasted">
+                <button class="add-recipe-btn" onclick="openAddTastedModal()">+ 分享我吃到的美食</button>
+                <div class="recipes-grid" id="tasted-recipes">
+                    <!-- 吃到的美食会动态加载到这里 -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Floating Chatbot -->
+    <div class="chatbot-container">
+        <button class="chatbot-toggle" id="chatbotToggle">🤖🍽️</button>
+        <div class="chatbot-window" id="chatbotWindow">
+            <div class="chatbot-header">
+                <h3>食谱助手</h3>
+                <button class="chatbot-close" id="chatbotClose">×</button>
+            </div>
+            <div class="chatbot-messages" id="chatbotMessages">
+                <div class="message bot-message"><div class="message-content">你好！我可以帮你整理菜谱步骤、建议用料比例，或点评你分享的美食～</div></div>
+            </div>
+            <div class="chatbot-input">
+                <input type="text" id="chatbotInput" placeholder="问我：如何让红菜汤更浓郁？">
+                <button id="chatbotSend">发送</button>
+            </div>
+        </div>
+        <div class="chatbot-bubble" id="chatbotBubble"><div class="bubble-text" id="bubbleText">小提示：分享学到的菜时记得写步骤哦！</div></div>
+    </div>
+
+    <!-- 添加学到的菜模态框 -->
+    <div class="modal" id="addRecipeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">分享我学到的菜</h2>
+                <button class="close-btn" onclick="closeModal('addRecipeModal')">&times;</button>
+            </div>
+            <form id="recipeForm">
+                <div class="form-group">
+                    <label for="recipeTitle">菜名 *</label>
+                    <input type="text" id="recipeTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="recipeImage">图片链接</label>
+                    <input type="url" id="recipeImage" placeholder="https://example.com/image.jpg">
+                </div>
+                <div class="form-group">
+                    <label for="recipeDifficulty">难度</label>
+                    <select id="recipeDifficulty">
+                        <option value="简单">简单</option>
+                        <option value="中等">中等</option>
+                        <option value="困难">困难</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="recipeTime">制作时间</label>
+                    <input type="text" id="recipeTime" placeholder="例如：30分钟">
+                </div>
+                <div class="form-group">
+                    <label for="recipeDescription">菜品介绍</label>
+                    <textarea id="recipeDescription" placeholder="简单介绍一下这道菜..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="recipeSteps">制作步骤 *</label>
+                    <textarea id="recipeSteps" required placeholder="1. 准备食材&#10;2. 切菜&#10;3. 烹饪&#10;..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn cancel" onclick="closeModal('addRecipeModal')">取消</button>
+                    <button type="submit" class="btn submit">发布</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 添加吃到的美食模态框 -->
+    <div class="modal" id="addTastedModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">分享我吃到的美食</h2>
+                <button class="close-btn" onclick="closeModal('addTastedModal')">&times;</button>
+            </div>
+            <form id="tastedForm">
+                <div class="form-group">
+                    <label for="tastedTitle">美食名称 *</label>
+                    <input type="text" id="tastedTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="tastedImage">美食照片链接</label>
+                    <input type="url" id="tastedImage" placeholder="https://example.com/image.jpg">
+                </div>
+                <div class="form-group">
+                    <label for="tastedLocation">品尝地点</label>
+                    <input type="text" id="tastedLocation" placeholder="例如：北京某餐厅">
+                </div>
+                <div class="form-group">
+                    <label for="tastedRating">评分</label>
+                    <select id="tastedRating">
+                        <option value="5">⭐⭐⭐⭐⭐ 非常棒</option>
+                        <option value="4">⭐⭐⭐⭐ 很好</option>
+                        <option value="3">⭐⭐⭐ 一般</option>
+                        <option value="2">⭐⭐ 不太好</option>
+                        <option value="1">⭐ 很差</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="tastedDescription">品尝感受</label>
+                    <textarea id="tastedDescription" placeholder="分享一下你的品尝感受..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn cancel" onclick="closeModal('addTastedModal')">取消</button>
+                    <button type="submit" class="btn submit">发布</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 食谱数据存储
+        let recipesData = JSON.parse(localStorage.getItem('recipesData')) || {
+            learned: [
+                {
+                    title: "俄式红菜汤",
+                    image: "https://images.unsplash.com/photo-1597314875171-9ff9ef1cfe4b?q=80&w=400&auto=format&fit=crop",
+                    difficulty: "中等",
+                    time: "45分钟",
+                    description: "经典的俄罗斯国汤，酸甜开胃，营养丰富。学会了这道汤，就能感受到俄罗斯家庭的味道。",
+                    steps: "1. 准备新鲜的红菜头，切成丝\n2. 牛肉切块，先炖煮30分钟\n3. 加入红菜头丝，继续炖煮15分钟\n4. 最后加入番茄酱和酸奶油调味\n5. 撒上香菜即可享用",
+                    date: "2024-01-15 14:30"
+                },
+                {
+                    title: "俄式饺子",
+                    image: "https://images.unsplash.com/photo-1551782450-17144efb9c50?q=80&w=400&auto=format&fit=crop",
+                    difficulty: "困难",
+                    time: "2小时",
+                    description: "比中国饺子更大更厚实，馅料丰富，是俄罗斯传统美食的代表。制作过程需要耐心，但味道绝对值得！",
+                    steps: "1. 制作面团，需要揉面30分钟\n2. 准备馅料：牛肉、洋葱、香料\n3. 擀饺子皮，要比中式饺子厚一些\n4. 包饺子，形状可以更圆润\n5. 水煮15-20分钟，配酸奶油食用",
+                    date: "2024-01-12 16:45"
+                },
+                {
+                    title: "莫斯科烤鸭",
+                    image: "https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=400&auto=format&fit=crop",
+                    difficulty: "困难",
+                    time: "3小时",
+                    description: "俄罗斯版的烤鸭，外皮酥脆，肉质鲜嫩。学会了这道菜，在家也能享受高级餐厅的美味。",
+                    steps: "1. 鸭子洗净，用盐和香料腌制2小时\n2. 烤箱预热200度\n3. 鸭子表面刷蜂蜜水\n4. 烤制2小时，每30分钟翻面\n5. 最后10分钟调高温度上色",
+                    date: "2024-01-10 11:20"
+                }
+            ],
+            tasted: [
+                {
+                    title: "圣彼得堡鱼子酱",
+                    image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?q=80&w=400&auto=format&fit=crop",
+                    location: "圣彼得堡涅瓦大街餐厅",
+                    rating: 5,
+                    description: "终于品尝到了传说中的俄罗斯鱼子酱！颗粒饱满，口感丰富，配着薄饼和伏特加，简直是人间美味。虽然价格不菲，但绝对值得体验一次。",
+                    date: "2024-01-18 19:30"
+                },
+                {
+                    title: "西伯利亚俄式薄饼",
+                    image: "https://images.unsplash.com/photo-1551782450-a2132b4ba21d?q=80&w=400&auto=format&fit=crop",
+                    location: "莫斯科红场附近小餐厅",
+                    rating: 4,
+                    description: "薄如蝉翼的俄式薄饼，配着果酱和蜂蜜，甜而不腻。制作工艺很精细，每一张都薄厚均匀。是很好的下午茶选择。",
+                    date: "2024-01-16 15:15"
+                },
+                {
+                    title: "伏尔加河鱼汤",
+                    image: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?q=80&w=400&auto=format&fit=crop",
+                    location: "下诺夫哥罗德伏尔加河畔",
+                    rating: 5,
+                    description: "在伏尔加河畔品尝的鱼汤，鱼肉新鲜，汤头浓郁。配着黑面包，感受到了最地道的俄罗斯味道。河边的风景也很美，是一次难忘的用餐体验。",
+                    date: "2024-01-14 12:45"
+                },
+                {
+                    title: "新西伯利亚帝王蟹",
+                    image: "https://images.unsplash.com/photo-1559847844-5315695dadae?q=80&w=400&auto=format&fit=crop",
+                    location: "新西伯利亚海鲜市场",
+                    rating: 5,
+                    description: "西伯利亚的帝王蟹真的名不虚传！蟹肉饱满鲜甜，一只蟹腿就够一个人吃。在市场现买现做，保证了新鲜度。虽然价格昂贵，但绝对是海鲜爱好者的天堂。",
+                    date: "2024-01-11 18:20"
+                }
+            ]
+        };
+
+        // 评论数据存储
+        let commentsData = JSON.parse(localStorage.getItem('commentsData')) || {
+            "learned-0": [
+                {
+                    author: "美食爱好者123",
+                    text: "红菜汤真的很好喝！按照步骤做出来的味道很正宗，家人都夸赞。",
+                    time: "2024-01-16 10:30"
+                },
+                {
+                    author: "俄罗斯菜迷",
+                    text: "这个配方很棒，酸奶油是关键，一定要最后加。",
+                    time: "2024-01-17 14:20"
+                }
+            ],
+            "learned-1": [
+                {
+                    author: "饺子达人",
+                    text: "俄式饺子确实比中式的大，馅料也很丰富，学会了！",
+                    time: "2024-01-13 16:45"
+                },
+                {
+                    author: "厨房新手",
+                    text: "制作时间确实需要2小时，但味道值得等待。",
+                    time: "2024-01-14 09:15"
+                }
+            ],
+            "tasted-0": [
+                {
+                    author: "美食博主小王",
+                    text: "鱼子酱配伏特加真的是绝配！我也在圣彼得堡吃过，确实很赞。",
+                    time: "2024-01-19 20:30"
+                },
+                {
+                    author: "旅行者",
+                    text: "羡慕！我也想去俄罗斯品尝正宗鱼子酱。",
+                    time: "2024-01-20 11:45"
+                }
+            ],
+            "tasted-1": [
+                {
+                    author: "甜品控",
+                    text: "俄式薄饼配果酱确实很美味，我也在莫斯科吃过类似的。",
+                    time: "2024-01-17 15:30"
+                }
+            ],
+            "tasted-2": [
+                {
+                    author: "河鲜爱好者",
+                    text: "伏尔加河的鱼确实新鲜，鱼汤看起来很诱人！",
+                    time: "2024-01-15 13:20"
+                },
+                {
+                    author: "下诺夫哥罗德本地人",
+                    text: "欢迎来到我们城市！伏尔加河畔的风景确实很美。",
+                    time: "2024-01-16 08:45"
+                }
+            ],
+            "tasted-3": [
+                {
+                    author: "海鲜专家",
+                    text: "西伯利亚帝王蟹确实名不虚传，蟹肉饱满，价格虽然贵但值得。",
+                    time: "2024-01-12 19:15"
+                },
+                {
+                    author: "美食摄影师",
+                    text: "照片拍得很棒！帝王蟹的色泽很诱人。",
+                    time: "2024-01-13 10:30"
+                }
+            ]
+        };
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            initTabs();
+            renderRecipes();
+            initForms();
+            // Chatbot
+            initChatbot();
+        });
+
+        // 标签页切换
+        function initTabs() {
+            const tabs = document.querySelectorAll('.tab');
+            const sections = document.querySelectorAll('.content-section');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // 移除所有活动状态
+                    tabs.forEach(t => t.classList.remove('active'));
+                    sections.forEach(s => s.classList.remove('active'));
+
+                    // 添加活动状态
+                    tab.classList.add('active');
+                    const targetSection = document.getElementById(tab.dataset.tab);
+                    targetSection.classList.add('active');
+                });
+            });
+        }
+
+        // 渲染食谱
+        function renderRecipes() {
+            renderLearnedRecipes();
+            renderTastedRecipes();
+        }
+
+        // 渲染学到的菜
+        function renderLearnedRecipes() {
+            const container = document.getElementById('learned-recipes');
+            const recipes = recipesData.learned;
+
+            if (recipes.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h3>还没有分享的菜谱</h3>
+                        <p>点击上方按钮分享你学到的美味菜肴吧！</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = recipes.map((recipe, index) => `
+                <div class="recipe-card">
+                    ${recipe.image ? `<img src="${recipe.image}" alt="${recipe.title}" class="recipe-image">` : ''}
+                    <div class="recipe-content">
+                        <h3 class="recipe-title">${recipe.title}</h3>
+                        <div class="recipe-meta">
+                            <span>${recipe.difficulty}</span>
+                            <span>${recipe.time}</span>
+                        </div>
+                        <p class="recipe-description">${recipe.description}</p>
+                        <div class="recipe-steps">
+                            <h4>制作步骤：</h4>
+                            <ol>
+                                ${recipe.steps.split('\n').map(step => `<li>${step}</li>`).join('')}
+                            </ol>
+                        </div>
+                        <div class="comments-section">
+                            <div class="comments-header">
+                                <span class="comments-count">评论 (${getCommentsCount('learned', index)})</span>
+                            </div>
+                            <div class="add-comment">
+                                <textarea class="comment-input" placeholder="写下你的评论..." data-type="learned" data-index="${index}"></textarea>
+                                <button class="comment-btn" onclick="addComment('learned', ${index})">评论</button>
+                            </div>
+                            <div class="comments-list" id="comments-learned-${index}">
+                                ${renderComments('learned', index)}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 渲染吃到的美食
+        function renderTastedRecipes() {
+            const container = document.getElementById('tasted-recipes');
+            const recipes = recipesData.tasted;
+
+            if (recipes.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h3>还没有分享的美食</h3>
+                        <p>点击上方按钮分享你品尝过的美食吧！</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = recipes.map((recipe, index) => `
+                <div class="recipe-card">
+                    ${recipe.image ? `<img src="${recipe.image}" alt="${recipe.title}" class="recipe-image">` : ''}
+                    <div class="recipe-content">
+                        <h3 class="recipe-title">${recipe.title}</h3>
+                        <div class="recipe-meta">
+                            <span>${recipe.location}</span>
+                            <span>${getStars(recipe.rating)}</span>
+                        </div>
+                        <p class="recipe-description">${recipe.description}</p>
+                        <div class="comments-section">
+                            <div class="comments-header">
+                                <span class="comments-count">评论 (${getCommentsCount('tasted', index)})</span>
+                            </div>
+                            <div class="add-comment">
+                                <textarea class="comment-input" placeholder="写下你的评论..." data-type="tasted" data-index="${index}"></textarea>
+                                <button class="comment-btn" onclick="addComment('tasted', ${index})">评论</button>
+                            </div>
+                            <div class="comments-list" id="comments-tasted-${index}">
+                                ${renderComments('tasted', index)}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 获取星星评分
+        function getStars(rating) {
+            return '⭐'.repeat(rating);
+        }
+
+        // 获取评论数量
+        function getCommentsCount(type, index) {
+            const key = `${type}-${index}`;
+            return commentsData[key] ? commentsData[key].length : 0;
+        }
+
+        // 渲染评论
+        function renderComments(type, index) {
+            const key = `${type}-${index}`;
+            const comments = commentsData[key] || [];
+            
+            return comments.map(comment => `
+                <div class="comment">
+                    <div class="comment-author">${comment.author}</div>
+                    <div class="comment-text">${comment.text}</div>
+                </div>
+            `).join('');
+        }
+
+        // 添加评论
+        function addComment(type, index) {
+            const textarea = document.querySelector(`textarea[data-type="${type}"][data-index="${index}"]`);
+            const text = textarea.value.trim();
+            
+            if (!text) {
+                alert('请输入评论内容');
+                return;
+            }
+
+            const key = `${type}-${index}`;
+            if (!commentsData[key]) {
+                commentsData[key] = [];
+            }
+
+            const comment = {
+                author: '用户' + Math.floor(Math.random() * 1000),
+                text: text,
+                time: new Date().toLocaleString()
+            };
+
+            commentsData[key].push(comment);
+            localStorage.setItem('commentsData', JSON.stringify(commentsData));
+
+            // 清空输入框
+            textarea.value = '';
+            
+            // 重新渲染评论
+            const commentsContainer = document.getElementById(`comments-${type}-${index}`);
+            commentsContainer.innerHTML = renderComments(type, index);
+            
+            // 重新渲染整个页面以更新评论数量
+            renderRecipes();
+        }
+
+        // 打开添加菜谱模态框
+        function openAddRecipeModal() {
+            document.getElementById('addRecipeModal').classList.add('active');
+        }
+
+        // 打开添加美食模态框
+        function openAddTastedModal() {
+            document.getElementById('addTastedModal').classList.add('active');
+        }
+
+        // 关闭模态框
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // 初始化表单
+        function initForms() {
+            // 菜谱表单
+            document.getElementById('recipeForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const recipe = {
+                    title: document.getElementById('recipeTitle').value,
+                    image: document.getElementById('recipeImage').value,
+                    difficulty: document.getElementById('recipeDifficulty').value,
+                    time: document.getElementById('recipeTime').value,
+                    description: document.getElementById('recipeDescription').value,
+                    steps: document.getElementById('recipeSteps').value,
+                    date: new Date().toLocaleString()
+                };
+
+                recipesData.learned.unshift(recipe);
+                localStorage.setItem('recipesData', JSON.stringify(recipesData));
+                
+                closeModal('addRecipeModal');
+                this.reset();
+                renderRecipes();
+            });
+
+            // 美食表单
+            document.getElementById('tastedForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const tasted = {
+                    title: document.getElementById('tastedTitle').value,
+                    image: document.getElementById('tastedImage').value,
+                    location: document.getElementById('tastedLocation').value,
+                    rating: parseInt(document.getElementById('tastedRating').value),
+                    description: document.getElementById('tastedDescription').value,
+                    date: new Date().toLocaleString()
+                };
+
+                recipesData.tasted.unshift(tasted);
+                localStorage.setItem('recipesData', JSON.stringify(recipesData));
+                
+                closeModal('addTastedModal');
+                this.reset();
+                renderRecipes();
+            });
+        }
+
+        // 点击模态框外部关闭
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('active');
+            }
+        });
+
+        // Chatbot logic
+        function initChatbot(){
+            const toggleBtn = document.getElementById('chatbotToggle');
+            const closeBtn = document.getElementById('chatbotClose');
+            const sendBtn = document.getElementById('chatbotSend');
+            const inputEl = document.getElementById('chatbotInput');
+            if (toggleBtn) toggleBtn.addEventListener('click', ()=>{ document.getElementById('chatbotWindow').classList.toggle('show'); });
+            if (closeBtn) closeBtn.addEventListener('click', ()=>{ document.getElementById('chatbotWindow').classList.remove('show'); });
+            if (sendBtn) sendBtn.addEventListener('click', sendBotMessage);
+            if (inputEl) inputEl.addEventListener('keypress', function(e){ if(e.key==='Enter'){ sendBotMessage(); }});
+            setInterval(showRecipeBubble, 12000);
+            setTimeout(showRecipeBubble, 2500);
+        }
+
+        function sendBotMessage(){
+            const inputEl = document.getElementById('chatbotInput');
+            const text = inputEl.value.trim();
+            if(!text) return;
+            addBotChat(text, 'user');
+            inputEl.value='';
+            setTimeout(()=>{
+                const replies = [
+                    '建议先处理红菜头再入锅，颜色更亮。',
+                    '炖煮时保持小火，味道更融合。',
+                    '步骤写成 1/2/3 更清晰，方便他人复刻。',
+                    '配图尽量横图，比例更适合卡片展示。'
+                ];
+                addBotChat(replies[Math.floor(Math.random()*replies.length)], 'bot');
+            }, 800);
+        }
+
+        function addBotChat(content, who){
+            const box = document.getElementById('chatbotMessages');
+            const div = document.createElement('div');
+            div.className = `message ${who==='bot'?'bot-message':'user-message'}`;
+            div.innerHTML = `<div class="message-content">${content}</div>`;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function showRecipeBubble(){
+            const tips = [
+                '分享学到的菜时，步骤尽量详细～',
+                '吃到的美食可以配上地名和评分哦！',
+                '图片建议使用清晰的大图更吸引人～',
+                '欢迎在评论里互相交流做法和心得！'
+            ];
+            const bubble = document.getElementById('chatbotBubble');
+            const bubbleText = document.getElementById('bubbleText');
+            if(!bubble || !bubbleText) return;
+            bubbleText.textContent = tips[Math.floor(Math.random()*tips.length)];
+            bubble.classList.remove('hide');
+            bubble.classList.add('show');
+            setTimeout(()=>{ bubble.classList.remove('show'); bubble.classList.add('hide'); }, 3500);
+        }
+    </script>
+</body>
+</html>

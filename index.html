@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="zh">
+  <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>俄罗斯美食探索</title>
+  <style>
+    :root {
+      --primary: #ff6b6b;
+      --secondary: #4ecdc4;
+      --accent: #45b7d1;
+      --text: #2c3e50;
+      --bg: #ffffff;
+      --card: #ffffff;
+      --border: #e1e8ed;
+      --shadow: rgba(0,0,0,0.1);
+    }
+
+    [data-theme="dark"] {
+      --text: #ecf0f1;
+      --bg: #2c3e50;
+      --card: #34495e;
+      --border: #4a5568;
+      --shadow: rgba(0,0,0,0.3);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: all 0.3s ease;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    .header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .nav-spacer {
+      flex: 1;
+    }
+
+    .btn {
+      background: none;
+      border: 1px solid var(--border);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: var(--text);
+    }
+
+    .btn:hover {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .btn.ghost {
+      background: transparent;
+      border: none;
+      padding: 0.5rem;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 4rem 0;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      font-weight: 700;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      margin-bottom: 2rem;
+      opacity: 0.9;
+    }
+
+    .search-container {
+      max-width: 600px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .search-box {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      border-radius: 50px;
+      padding: 1rem 2rem;
+      width: 100%;
+      font-size: 1.1rem;
+      color: white;
+      backdrop-filter: blur(10px);
+    }
+
+    .search-box::placeholder {
+      color: rgba(255,255,255,0.7);
+    }
+
+    .search-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255,255,255,0.2);
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      cursor: pointer;
+      color: white;
+      font-size: 1.2rem;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      justify-content: center;
+      margin: 2rem 0;
+      gap: 1rem;
+    }
+
+    .tab {
+      background: none;
+      border: none;
+      padding: 1rem 2rem;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: var(--text);
+      font-size: 1.1rem;
+      position: relative;
+    }
+
+    .tab.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .tab:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* Moved navigation under hero text */
+    .main-nav {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    /* Sections */
+    .section {
+      margin: 3rem 0;
+      position: relative;
+    }
+
+    .section h2, .section h3 {
+      text-align: center;
+      margin-bottom: 2rem;
+      color: var(--text);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin: 2rem 0;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px var(--shadow);
+      transition: all 0.3s ease;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      height: 380px;
+    }
+
+    .favorite-btn {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      border: none;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      cursor: pointer;
+      font-size: 18px;
+      transition: all 0.3s ease;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .favorite-btn:hover {
+      background: rgba(255, 255, 255, 1);
+      transform: scale(1.1);
+    }
+
+    .favorite-btn.favorited {
+      background: #ff6b6b;
+      color: white;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 30px var(--shadow);
+    }
+
+    .card img {
+      width: 100%;
+      height: 50%;
+      object-fit: cover;
+      flex: 0 0 50%;
+    }
+
+    .card .content {
+      padding: 1.5rem;
+      height: 50%;
+      flex: 1 1 50%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .card h4 {
+      font-size: 1.3rem;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    .card .meta {
+      display: flex;
+      gap: 1rem;
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    .card .meta span {
+      background: var(--secondary);
+      color: white;
+      padding: 0.3rem 0.8rem;
+      border-radius: 15px;
+      font-size: 0.8rem;
+    }
+
+    /* Navigation Arrows */
+    .nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      cursor: pointer;
+      font-size: 1.5rem;
+      transition: all 0.3s ease;
+      z-index: 10;
+    }
+
+    .nav-arrow:hover {
+      background: var(--secondary);
+      transform: translateY(-50%) scale(1.1);
+    }
+
+    .nav-arrow.left {
+      left: -25px;
+    }
+
+    .nav-arrow.right {
+      right: -25px;
+    }
+
+    .nav-arrow:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 1rem 0;
+      display: flex;
+      justify-content: space-around;
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      padding: 0.5rem;
+      border-radius: 8px;
+    }
+
+    .nav-item:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    .nav-item.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .nav-item span {
+      font-size: 0.8rem;
+    }
+
+    /* Chatbot */
+    .chatbot-toggle {
+      position: fixed;
+      bottom: 100px;
+      right: 20px;
+      z-index: 1000;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: #fff;
+      animation: chatbotPulse 2s infinite;
+    }
+
+    .chatbot-bubble {
+      position: fixed;
+      bottom: 170px;
+      right: 20px;
+      z-index: 999;
+      max-width: 250px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 16px;
+      font-size: 14px;
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .chatbot-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      right: 20px;
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-top: 8px solid var(--card);
+    }
+
+    .chatbot-bubble.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .chatbot-bubble.hide {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+
+    .chatbot-toggle:hover {
+      transform: scale(1.1);
+      box-shadow: 0 12px 30px rgba(255, 107, 107, 0.6);
+    }
+
+    @keyframes chatbotPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 1rem;
+      }
+      
+      .header {
+        padding: 1rem 0;
+      }
+      
+      .brand {
+        font-size: 1.4rem;
+      }
+      
+      .btn {
+        padding: 0.6rem 1rem;
+        font-size: 0.9rem;
+      }
+      
+      .hero {
+        padding: 3rem 0;
+      }
+      
+      .hero h1 {
+        font-size: 2rem;
+        margin-bottom: 1rem;
+      }
+      
+      .hero p {
+        font-size: 1rem;
+        margin-bottom: 2rem;
+      }
+      
+      .search-container {
+        margin-bottom: 2rem;
+      }
+      
+      .search-box {
+        padding: 0.9rem 1.5rem;
+        font-size: 1rem;
+      }
+      
+      .search-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 1rem;
+      }
+      
+      .tabs {
+        flex-direction: column;
+        gap: 0.8rem;
+        margin: 1.5rem 0;
+      }
+      
+      .tab {
+        padding: 0.9rem 1.5rem;
+        font-size: 1rem;
+        border-radius: 12px;
+      }
+      
+      .main-nav {
+        gap: 0.8rem;
+        margin-top: 1.5rem;
+        flex-wrap: wrap;
+      }
+      
+      .main-nav .btn {
+        padding: 0.8rem 1.2rem;
+        font-size: 0.9rem;
+      }
+      
+      .section {
+        margin: 2rem 0;
+        padding: 0 0.5rem;
+      }
+      
+      .section h2, .section h3 {
+        font-size: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+      
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin: 1.5rem 0;
+      }
+      
+      .card {
+        height: 300px;
+      }
+      
+      .card img {
+        height: 150px;
+      }
+      
+      .card .content {
+        padding: 1rem;
+      }
+      
+      .card h4 {
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+      }
+      
+      .card .meta {
+        font-size: 0.8rem;
+        gap: 0.5rem;
+      }
+      
+      .card .meta span {
+        padding: 0.3rem 0.8rem;
+        font-size: 0.75rem;
+      }
+      
+      .nav-arrow {
+        position: relative;
+        top: auto;
+        transform: none;
+        width: 44px;
+        height: 44px;
+        font-size: 1.2rem;
+        margin: 0.5rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        touch-action: manipulation;
+      }
+      
+      .nav-arrow.left {
+        left: auto;
+      }
+      
+      .nav-arrow.right {
+        right: auto;
+      }
+      
+      /* Mobile navigation controls */
+      .mobile-nav-controls {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin: 1rem 0;
+      }
+      
+      .chatbot-toggle {
+        width: 50px;
+        height: 50px;
+        bottom: 20px;
+        right: 20px;
+        font-size: 20px;
+      }
+      
+      .chatbot-bubble {
+        max-width: calc(100vw - 80px);
+        right: 20px;
+        bottom: 80px;
+        font-size: 0.9rem;
+        padding: 0.8rem 1rem;
+      }
+    }
+    
+    /* Extra small screens */
+    @media (max-width: 480px) {
+      .container {
+        padding: 0 0.8rem;
+      }
+      
+      .hero {
+        padding: 2.5rem 0;
+      }
+      
+      .hero h1 {
+        font-size: 1.8rem;
+      }
+      
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      
+      .card {
+        height: 280px;
+      }
+      
+      .card img {
+        height: 140px;
+      }
+      
+      .card .content {
+        padding: 0.8rem;
+      }
+      
+      .card h4 {
+        font-size: 1rem;
+      }
+      
+      .tabs {
+        gap: 0.6rem;
+      }
+      
+      .tab {
+        padding: 0.8rem 1rem;
+        font-size: 0.9rem;
+      }
+      
+      .main-nav .btn {
+        padding: 0.7rem 1rem;
+        font-size: 0.85rem;
+      }
+    }
+
+    /* Animations */
+    .card-enter {
+      animation: cardEnter 0.5s ease-out;
+    }
+
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .grid-transition {
+      transition: all 0.3s ease;
+    }
+  </style>
+  </head>
+  <body>
+  <!-- Header -->
+  <header class="header">
+    <div class="container">
+      <nav class="nav">
+        <div class="brand">俄罗斯美食</div>
+        <div class="nav-spacer"></div>
+        <button id="langToggle" class="btn ghost" aria-label="语言">中/EN/РУ</button>
+        <button id="themeToggle" class="btn ghost" aria-label="切换主题">🌗</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <h1>探索俄罗斯美食</h1>
+      <p>从红菜汤到俄式饺子，品味广袤土地上的传统风味</p>
+      
+      <div class="search-container">
+        <input type="text" class="search-box" placeholder="搜索美食、城市..." id="searchInput">
+        <button class="search-btn" id="searchBtn">🔎</button>
+      </div>
+      
+      <div class="tabs">
+        <button class="tab active" data-tab="cities">热门城市</button>
+        <button class="tab" data-tab="dishes">热门美食</button>
+        <button class="tab" data-tab="culture">美食文化</button>
+      </div>
+      <div class="main-nav" id="top-actions">
+        <button class="btn ghost" data-action="explore">探索</button>
+        <button class="btn ghost" data-action="recipes">食谱</button>
+        <button class="btn ghost" data-action="favorites">收藏</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="container">
+    <!-- Cities Section -->
+    <div class="section" id="panel-cities">
+      <h3>热门城市</h3>
+      <button class="nav-arrow left" id="cities-prev">‹</button>
+      <button class="nav-arrow right" id="cities-next">›</button>
+      <div class="grid" id="cities-grid">
+        <!-- Cards will be dynamically generated -->
+      </div>
+    </div>
+
+    <!-- Dishes Section -->
+    <div class="section" id="panel-dishes" style="display: none;">
+      <h3>热门美食</h3>
+      <div class="grid" id="dishes-grid">
+        <!-- Cards will be dynamically generated -->
+      </div>
+    </div>
+
+    <!-- Hot Dishes Section -->
+    <section class="section">
+      <h2>热门美食</h2>
+      <p>最受欢迎的俄式传统菜肴</p>
+      <button class="nav-arrow left" id="hot-dishes-prev">‹</button>
+      <button class="nav-arrow right" id="hot-dishes-next">›</button>
+      <div class="grid" id="hot-dishes-grid">
+        <!-- Cards will be dynamically generated -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <div class="nav-item active">
+      <span>🏠</span>
+      <span>探索</span>
+    </div>
+    <div class="nav-item" id="nav-recipes">
+      <span>📖</span>
+      <span>食谱</span>
+    </div>
+    <div class="nav-item" id="nav-favorites">
+      <span>❤️</span>
+      <span>收藏</span>
+    </div>
+    <div class="nav-item">
+      <span>👤</span>
+      <span>我的</span>
+    </div>
+  </nav>
+
+  <!-- Chatbot -->
+  <button class="chatbot-toggle" id="chatbotToggle">
+    🤖🍽️
+  </button>
+  
+  <div class="chatbot-bubble" id="chatbotBubble">
+    <span id="bubbleText">正在加载美食知识...</span>
+  </div>
+
+  <script>
+    // Data
+    // Custom local images for specific cities (fallback to original if missing)
+    const customCityImages = {
+      '莫斯科': 'https://youke1.picui.cn/s1/2025/09/25/68d47de2e4b1b.png',
+      '圣彼得堡': 'https://youke1.picui.cn/s1/2025/09/25/68d47fdef10a3.png',
+      '喀山': 'https://youke1.picui.cn/s1/2025/09/25/68d47fde7be9a.png',
+      '叶卡捷琳堡': 'https://youke1.picui.cn/s1/2025/09/25/68d47fdeded7a.png',
+      '新西伯利亚': 'https://youke1.picui.cn/s1/2025/09/25/68d47fdf00929.png',
+      '下诺夫哥罗德': 'https://youke1.picui.cn/s1/2025/09/25/68d47fdf3b51d.png',
+      '萨马拉': 'https://youke1.picui.cn/s1/2025/09/25/68d47fe7f2e80.png',
+      '顿河畔罗斯托夫': 'https://youke1.picui.cn/s1/2025/09/25/68d47fe7c1f65.png',
+      '克拉斯诺亚尔斯克': 'https://youke1.picui.cn/s1/2025/09/25/68d47fe87388f.png',
+      '符拉迪沃斯托克': 'https://youke1.picui.cn/s1/2025/09/25/68d47fe8e0473.png',
+      '伊尔库茨克': 'https://youke1.picui.cn/s1/2025/09/25/68d47fe7cdbf8.png',
+      '雅库茨克': 'https://youke1.picui.cn/s1/2025/09/25/68d47fec29ad1.png'
+    };
+
+    const citiesData = [
+      { title: '莫斯科', count: 45, tag: '中部地区', img: 'https://images.unsplash.com/photo-1544198365-ccfd2d0f1c03?q=80&w=1200&auto=format&fit=crop' },
+      { title: '圣彼得堡', count: 38, tag: '西北地区', img: 'https://images.unsplash.com/photo-1569428034239-4d38cf4aa92b?q=80&w=1200&auto=format&fit=crop' },
+      { title: '喀山', count: 31, tag: '鞑靼风味', img: 'https://images.unsplash.com/photo-1604232124318-1a7a9d7be35a?q=80&w=1200&auto=format&fit=crop' },
+      { title: '叶卡捷琳堡', count: 28, tag: '乌拉尔地区', img: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?q=80&w=1200&auto=format&fit=crop' },
+      { title: '新西伯利亚', count: 25, tag: '西伯利亚', img: 'https://images.unsplash.com/photo-1583336663277-620dc1996580?q=80&w=1200&auto=format&fit=crop' },
+      { title: '下诺夫哥罗德', count: 22, tag: '伏尔加地区', img: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?q=80&w=1200&auto=format&fit=crop' },
+      { title: '萨马拉', count: 20, tag: '伏尔加河畔', img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=1200&auto=format&fit=crop' },
+      { title: '顿河畔罗斯托夫', count: 18, tag: '南部地区', img: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?q=80&w=1200&auto=format&fit=crop' },
+      { title: '克拉斯诺亚尔斯克', count: 16, tag: '西伯利亚东部', img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=1200&auto=format&fit=crop' },
+      { title: '符拉迪沃斯托克', count: 14, tag: '远东地区', img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=1200&auto=format&fit=crop' },
+      { title: '伊尔库茨克', count: 12, tag: '贝加尔湖', img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=1200&auto=format&fit=crop' },
+      { title: '雅库茨克', count: 10, tag: '极地地区', img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=1200&auto=format&fit=crop' }
+    ];
+
+    const hotDishesData = [
+      { title: '红菜汤', rating: 4.8, time: '45分钟', original: 'Борщ', img: 'https://youke1.picui.cn/s1/2025/09/25/68d483c0a7fe7.png' },
+      { title: '俄式饺子', rating: 4.9, time: '60分钟', original: 'Пельмени', img: 'https://youke1.picui.cn/s1/2025/09/25/68d483c01837e.png' },
+      { title: '俄式薄饼', rating: 4.7, time: '30分钟', original: 'Блины', img: 'https://youke1.picui.cn/s1/2025/09/25/68d483c06b781.png' },
+      { title: '牛肉炖菜', rating: 4.6, time: '40分钟', original: 'Бефстроганов', img: 'https://youke1.picui.cn/s1/2025/09/25/68d483c01837e.png' },
+      { title: '俄式烤肉', rating: 4.5, time: '50分钟', original: 'Шашлык', img: 'https://youke1.picui.cn/s1/2025/09/25/68d483c206858.png' },
+      { title: '俄式沙拉', rating: 4.4, time: '20分钟', original: 'Оливье', img: 'https://youke1.picui.cn/s1/2025/09/25/68d483c5c7114.png' },
+      { title: '俄式煎饼', rating: 4.3, time: '25分钟', original: 'Оладьи', img: 'https://images.unsplash.com/photo-1587303431041-5f0e9d7db114?q=80&w=1200&auto=format&fit=crop' },
+      { title: '俄式炖肉', rating: 4.2, time: '55分钟', original: 'Тушеное мясо', img: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=1200&auto=format&fit=crop' },
+      { title: '俄式面包', rating: 4.1, time: '35分钟', original: 'Хлеб', img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=1200&auto=format&fit=crop' },
+      { title: '俄式果酱', rating: 4.0, time: '15分钟', original: 'Варенье', img: 'https://images.unsplash.com/photo-1587303431041-5f0e9d7db114?q=80&w=1200&auto=format&fit=crop' },
+      { title: '俄式茶点', rating: 3.9, time: '20分钟', original: 'Чай с печеньем', img: 'https://images.unsplash.com/photo-1587303431041-5f0e9d7db114?q=80&w=1200&auto=format&fit=crop' },
+      { title: '俄式蛋糕', rating: 4.7, time: '90分钟', original: 'Торт', img: 'https://images.unsplash.com/photo-1587303431041-5f0e9d7db114?q=80&w=1200&auto=format&fit=crop' }
+    ];
+
+    // State
+    let citiesIndex = 0;
+    let hotDishesIndex = 0;
+    let lang = localStorage.getItem('lang') || 'zh';
+
+    // Language translations
+    const translations = {
+      zh: {
+        title: '探索俄罗斯美食',
+        subtitle: '从红菜汤到俄式饺子，品味广袤土地上的传统风味',
+        search: '搜索美食、城市...',
+        cities: '热门城市',
+        dishes: '热门美食',
+        culture: '美食文化',
+        explore: '探索',
+        recipes: '食谱',
+        favorites: '收藏',
+        profile: '我的'
+      },
+      en: {
+        title: 'Explore Russian Cuisine',
+        subtitle: 'From borscht to pelmeni, taste the traditional flavors of the vast land',
+        search: 'Search for food, cities...',
+        cities: 'Popular Cities',
+        dishes: 'Popular Dishes',
+        culture: 'Food Culture',
+        explore: 'Explore',
+        recipes: 'Recipes',
+        favorites: 'Favorites',
+        profile: 'Profile'
+      },
+      ru: {
+        title: 'Исследуйте русскую кухню',
+        subtitle: 'От борща до пельменей, попробуйте традиционные вкусы обширной земли',
+        search: 'Поиск еды, городов...',
+        cities: 'Популярные города',
+        dishes: 'Популярные блюда',
+        culture: 'Кулинарная культура',
+        explore: 'Исследовать',
+        recipes: 'Рецепты',
+        favorites: 'Избранное',
+        profile: 'Профиль'
+      }
+    };
+
+    // Apply language
+    function applyLang() {
+      const t = translations[lang];
+      document.querySelector('.hero h1').textContent = t.title;
+      document.querySelector('.hero p').textContent = t.subtitle;
+      document.getElementById('searchInput').placeholder = t.search;
+      document.querySelector('[data-tab="cities"]').textContent = t.cities;
+      document.querySelector('[data-tab="dishes"]').textContent = t.dishes;
+      document.querySelector('[data-tab="culture"]').textContent = t.culture;
+      
+      // Update bottom navigation
+      const navItems = document.querySelectorAll('.nav-item span:last-child');
+      navItems[0].textContent = t.explore;
+      navItems[1].textContent = t.recipes;
+      navItems[2].textContent = t.favorites;
+      navItems[3].textContent = t.profile;
+    }
+
+    // Render cities
+    function renderCities() {
+      const grid = document.getElementById('cities-grid');
+      grid.innerHTML = '';
+      
+      const startIndex = citiesIndex;
+      const endIndex = Math.min(startIndex + 6, citiesData.length);
+      
+      for (let i = startIndex; i < endIndex; i++) {
+        const city = citiesData[i];
+        const imgSrc = customCityImages[city.title] || city.img;
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <img src="${imgSrc}" alt="${city.title}" onerror="this.onerror=null;this.src='${city.img}'" />
+          <div class="content">
+            <h4>${city.title}</h4>
+            <div class="meta">
+              <span>${city.count} 道菜</span>
+              <span>${city.tag}</span>
+            </div>
+          </div>
+          <button class="favorite-btn" data-type="city" data-id="${city.title}">❤</button>
+        `;
+        
+        // 添加内联onclick作为备用（与详情页参数对齐：title）
+        card.setAttribute('onclick', `window.location.href='city-detail.html?title=${encodeURIComponent(city.title)}&img=${encodeURIComponent(imgSrc)}'`);
+        
+        // 直接添加点击事件（与详情页参数对齐：title）
+        card.onclick = function(e) {
+          if (!e.target.classList.contains('favorite-btn')) {
+            console.log('城市卡片被点击:', city.title);
+            window.location.href = `city-detail.html?title=${encodeURIComponent(city.title)}&img=${encodeURIComponent(imgSrc)}`;
+          }
+        };
+        
+        grid.appendChild(card);
+      }
+      
+      // Update arrow states
+      document.getElementById('cities-prev').disabled = citiesIndex === 0;
+      document.getElementById('cities-next').disabled = citiesIndex + 6 >= citiesData.length;
+    }
+
+    // Render hot dishes
+    function renderHotDishes() {
+      const grid = document.getElementById('hot-dishes-grid');
+      grid.innerHTML = '';
+      
+      const startIndex = hotDishesIndex;
+      const endIndex = Math.min(startIndex + 6, hotDishesData.length);
+      
+      for (let i = startIndex; i < endIndex; i++) {
+        const dish = hotDishesData[i];
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <img src="${dish.img}" alt="${dish.title}" />
+          <div class="content">
+            <h4>${dish.title}</h4>
+            <div class="meta">
+              <span>${dish.original}</span>
+              <span>★ ${dish.rating}</span>
+              <span>${dish.time}</span>
+            </div>
+          </div>
+          <button class="favorite-btn" data-type="dish" data-id="${dish.title}">❤</button>
+        `;
+        
+        // Add click handler
+        card.addEventListener('click', (e) => {
+          if (!e.target.classList.contains('favorite-btn')) {
+            window.location.href = `dish-detail.html?dish=${encodeURIComponent(dish.title)}`;
+          }
+        });
+        
+        grid.appendChild(card);
+      }
+      
+      // Update arrow states
+      document.getElementById('hot-dishes-prev').disabled = hotDishesIndex === 0;
+      document.getElementById('hot-dishes-next').disabled = hotDishesIndex + 6 >= hotDishesData.length;
+    }
+
+    // Chatbot functionality
+    const bubbleMessages = [
+      '您知道红菜汤是俄罗斯的国汤吗？',
+      '俄式饺子比中国饺子更大更厚实！',
+      '莫斯科的鱼子酱是世界上最昂贵的食材之一',
+      '圣彼得堡的俄式薄饼配果酱非常美味',
+      '西伯利亚的俄式炖肉在寒冷天气里特别受欢迎',
+      '俄式茶文化非常丰富，配茶点是一大特色',
+      '乌拉尔地区的俄式烤肉风味独特',
+      '伏尔加河畔的河鲜料理值得一试',
+      '远东地区的俄式美食融合了亚洲元素',
+      '贝加尔湖地区的湖鲜料理非常新鲜'
+    ];
+
+    function showBubble() {
+      const bubble = document.getElementById('chatbotBubble');
+      const bubbleText = document.getElementById('bubbleText');
+      const randomMessage = bubbleMessages[Math.floor(Math.random() * bubbleMessages.length)];
+      
+      bubbleText.textContent = randomMessage;
+      bubble.classList.remove('hide');
+      bubble.classList.add('show');
+      
+      // Auto hide after 4-6 seconds
+      setTimeout(() => {
+        bubble.classList.remove('show');
+        bubble.classList.add('hide');
+      }, 4000 + Math.random() * 2000);
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('Page loaded, initializing...');
+      
+      // Apply language
+      applyLang();
+      
+      // Render initial content
+      renderCities();
+      renderHotDishes();
+      
+      // Language toggle
+      document.getElementById('langToggle').addEventListener('click', () => {
+        lang = lang === 'zh' ? 'en' : lang === 'en' ? 'ru' : 'zh';
+        localStorage.setItem('lang', lang);
+        applyLang();
+      });
+      
+      // Theme toggle
+      const themeToggle = document.getElementById('themeToggle');
+      const savedTheme = localStorage.getItem('theme') || 'light';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      themeToggle.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+      
+      themeToggle.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        const newTheme = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        themeToggle.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+      });
+      
+      // Tab switching
+      const tabs = document.querySelectorAll('.tab');
+      const panels = {
+        cities: document.getElementById('panel-cities'),
+        dishes: document.getElementById('panel-dishes'),
+        culture: document.getElementById('panel-cities') // Same as cities for now
+      };
+      
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          
+          Object.values(panels).forEach(panel => panel.style.display = 'none');
+          const targetPanel = panels[tab.dataset.tab];
+          if (targetPanel) targetPanel.style.display = 'block';
+        });
+      });
+      
+      // Navigation arrows
+      document.getElementById('cities-prev').addEventListener('click', () => {
+        if (citiesIndex > 0) {
+          citiesIndex = Math.max(0, citiesIndex - 6);
+          renderCities();
+        }
+      });
+      
+      document.getElementById('cities-next').addEventListener('click', () => {
+        if (citiesIndex + 6 < citiesData.length) {
+          citiesIndex += 6;
+          renderCities();
+        }
+      });
+      
+      document.getElementById('hot-dishes-prev').addEventListener('click', () => {
+        if (hotDishesIndex > 0) {
+          hotDishesIndex = Math.max(0, hotDishesIndex - 6);
+          renderHotDishes();
+        }
+      });
+      
+      document.getElementById('hot-dishes-next').addEventListener('click', () => {
+        if (hotDishesIndex + 6 < hotDishesData.length) {
+          hotDishesIndex += 6;
+          renderHotDishes();
+        }
+      });
+      
+      // Top actions active toggle
+      const topActions = document.querySelectorAll('#top-actions .btn');
+      topActions.forEach(btn => {
+        btn.addEventListener('click', () => {
+          topActions.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          
+          // Handle favorites navigation
+          if (btn.dataset.action === 'favorites') {
+            window.location.href = 'favorites.html';
+          }
+        });
+      });
+
+      // Bottom nav routing (explore/recipes/favorites)
+      const bottomNavItems = document.querySelectorAll('.bottom-nav .nav-item');
+      if (bottomNavItems[1]) bottomNavItems[1].addEventListener('click', ()=>{ window.location.href = 'recipes.html' });
+      if (bottomNavItems[2]) bottomNavItems[2].addEventListener('click', ()=>{ window.location.href = 'favorites.html' });
+
+      // Initialize favorite heart state from localStorage
+      function syncFavoriteHearts() {
+        const favorites = JSON.parse(localStorage.getItem('favorites')||'[]');
+        const favSet = new Set(favorites.map(f=>f.type+"::"+f.id));
+        document.querySelectorAll('.favorite-btn').forEach(btn=>{
+          const key = btn.dataset.type+"::"+btn.dataset.id;
+          if (favSet.has(key)) { btn.classList.add('favorited'); btn.textContent = '💖'; }
+          else { btn.classList.remove('favorited'); btn.textContent = '❤'; }
+        });
+      }
+
+      // Favorite button functionality
+      document.addEventListener('click', (e) => {
+        if (e.target.classList.contains('favorite-btn')) {
+          e.preventDefault();
+          e.stopPropagation();
+          
+          const btn = e.target;
+          const type = btn.dataset.type;
+          const id = btn.dataset.id;
+          const isFavorited = btn.classList.contains('favorited');
+          
+          // Get current favorites from localStorage
+          let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+          
+          if (isFavorited) {
+            // Remove from favorites
+            btn.classList.remove('favorited');
+            btn.textContent = '❤';
+            favorites = favorites.filter(fav => !(fav.type === type && fav.id === id));
+          } else {
+            // Add to favorites
+            btn.classList.add('favorited');
+            btn.textContent = '💖';
+            
+            // Find the item data
+            let itemData = null;
+            if (type === 'city') {
+              itemData = citiesData.find(city => city.title === id);
+            } else if (type === 'dish') {
+              itemData = hotDishesData.find(dish => dish.title === id);
+            }
+            
+            if (itemData) {
+              favorites.push({
+                type: type,
+                id: id,
+                data: itemData,
+                timestamp: Date.now()
+              });
+            }
+          }
+          
+          // Save to localStorage
+          localStorage.setItem('favorites', JSON.stringify(favorites));
+          // reflect state
+          syncFavoriteHearts();
+        }
+      });
+
+      // After initial render, sync heart states
+      setTimeout(syncFavoriteHearts, 0);
+      
+      // Chatbot
+      const chatbotToggle = document.getElementById('chatbotToggle');
+      const chatbotBubble = document.getElementById('chatbotBubble');
+      
+      chatbotToggle.addEventListener('click', () => {
+        showBubble();
+      });
+      
+      // Show initial bubble
+      setTimeout(showBubble, 2000);
+      
+      // Show random bubbles
+      setInterval(showBubble, 15000 + Math.random() * 10000);
+      
+      console.log('Initialization complete!');
+    });
+  </script>
+  </body>
+</html>

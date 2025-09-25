@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>美食详情 - 俄罗斯美食</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --brand: #2563eb;
+            --accent: #f59e0b;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --border: #334155;
+            --brand: #3b82f6;
+            --accent: #f59e0b;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--brand);
+        }
+
+        .nav-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: var(--brand);
+            color: white;
+            border-color: var(--brand);
+        }
+
+        .hero {
+            padding: 60px 0;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--brand), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .dish-image {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            border-radius: 16px;
+            margin: 40px 0;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 40px;
+            margin: 60px 0;
+        }
+
+        .main-content {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--brand);
+        }
+
+        .section p {
+            color: var(--muted);
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        .ingredients {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .ingredient {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .ingredient h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .ingredient p {
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        .steps {
+            counter-reset: step-counter;
+        }
+
+        .step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 24px;
+            padding: 20px;
+            background: var(--bg);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .step::before {
+            counter-increment: step-counter;
+            content: counter(step-counter);
+            background: var(--brand);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-right: 16px;
+            flex-shrink: 0;
+        }
+
+        .step-content h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .step-content p {
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .info-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .info-card h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--brand);
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .info-value {
+            color: var(--muted);
+        }
+
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stars {
+            color: var(--accent);
+            font-size: 1.2rem;
+        }
+
+        .related-dishes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .related-dish {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .related-dish:hover {
+            background: var(--brand);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .related-dish h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .related-dish p {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        /* 评论样式 */
+        .comments-section {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .comment {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .comment:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .comment-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .comment-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--brand);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-right: 12px;
+        }
+
+        .comment-user {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+
+        .comment-rating {
+            margin-left: auto;
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .comment-content {
+            color: var(--muted);
+            line-height: 1.5;
+            font-size: 0.9rem;
+        }
+
+        .comment-date {
+            color: var(--muted);
+            font-size: 0.8rem;
+            margin-top: 8px;
+            opacity: 0.7;
+        }
+
+        .back-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background: var(--brand);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 16px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.3);
+            transition: all 0.3s ease;
+            z-index: 50;
+        }
+
+        .back-btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(37, 99, 235, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .dish-image {
+                height: 250px;
+            }
+            
+            .ingredients {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Chatbot Styles */
+        .chatbot-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .chatbot-toggle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--brand);
+            color: white;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .chatbot-toggle:hover {
+            background: #1d4ed8;
+            transform: scale(1.1);
+        }
+
+        .chatbot-window {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            width: 350px;
+            height: 500px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chatbot-window.show {
+            display: flex;
+        }
+
+        .chatbot-header {
+            background: var(--brand);
+            color: white;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chatbot-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .chatbot-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+
+        .bot-message {
+            align-self: flex-start;
+        }
+
+        .user-message {
+            align-self: flex-end;
+        }
+
+        .message-content {
+            background: var(--bg);
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .user-message .message-content {
+            background: var(--brand);
+            color: white;
+        }
+
+        .chatbot-input {
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+        }
+
+        .chatbot-input input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+
+        .chatbot-input input:focus {
+            outline: none;
+            border-color: var(--brand);
+        }
+
+        .chatbot-input button {
+            padding: 8px 16px;
+            background: var(--brand);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.3s ease;
+        }
+
+        .chatbot-input button:hover {
+            background: #1d4ed8;
+        }
+
+        .chatbot-bubble {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            background: var(--brand);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 20px;
+            max-width: 250px;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .chatbot-bubble.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .chatbot-bubble.hide {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        @media (max-width: 768px) {
+            .chatbot-window {
+                width: 300px;
+                height: 400px;
+            }
+            
+            .chatbot-container {
+                bottom: 10px;
+                right: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <div class="logo">🍽️ 俄罗斯美食</div>
+                <div class="nav-controls">
+                    <button class="btn" id="lang-toggle">中/EN/РУ</button>
+                    <button class="btn" id="theme-toggle">🌙</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <section class="hero">
+                <h1 id="dish-title">美食名称</h1>
+                <p id="dish-original">俄文名称</p>
+                <img id="dish-image" class="dish-image" src="" alt="美食图片">
+            </section>
+
+            <div class="content">
+                <div class="main-content">
+                    <div class="section">
+                        <h2>🍽️ 美食介绍</h2>
+                        <p id="dish-intro">这道美食有着悠久的历史和独特的制作工艺...</p>
+                    </div>
+
+                    <div class="section">
+                        <h2>🥘 主要食材</h2>
+                        <div class="ingredients" id="ingredients">
+                            <!-- 食材将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h2>👨‍🍳 制作步骤</h2>
+                        <div class="steps" id="cooking-steps">
+                            <!-- 制作步骤将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h2>💡 烹饪小贴士</h2>
+                        <p id="cooking-tips">掌握这些技巧，让你的美食更加美味...</p>
+                    </div>
+                </div>
+
+                <div class="sidebar">
+                    <div class="info-card">
+                        <h3>📊 基本信息</h3>
+                        <div class="info-item">
+                            <span class="info-label">难度</span>
+                            <span class="info-value" id="difficulty">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">制作时间</span>
+                            <span class="info-value" id="cooking-time">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">评分</span>
+                            <span class="info-value">
+                                <div class="rating">
+                                    <span class="stars" id="rating-stars">-</span>
+                                    <span id="rating-number">-</span>
+                                </div>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <h3>🍽️ 相关美食</h3>
+                        <div class="related-dishes" id="related-dishes">
+                            <!-- 相关美食将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <h3>💬 用户评论</h3>
+                        <div class="comments-section" id="comments-section">
+                            <!-- 评论将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <button class="back-btn" onclick="history.back()">← 返回首页</button>
+
+    <!-- Chatbot -->
+    <div class="chatbot-container">
+        <button class="chatbot-toggle" id="chatbotToggle">🤖🍽️</button>
+        <div class="chatbot-window" id="chatbotWindow">
+            <div class="chatbot-header">
+                <h3>美食助手</h3>
+                <button class="chatbot-close" id="chatbotClose">×</button>
+            </div>
+            <div class="chatbot-messages" id="chatbotMessages">
+                <div class="message bot-message">
+                    <div class="message-content">
+                        您好！我是俄罗斯美食助手，可以为您介绍各种俄罗斯美食、城市和景点信息！
+                    </div>
+                </div>
+            </div>
+            <div class="chatbot-input">
+                <input type="text" id="chatbotInput" placeholder="输入您的问题...">
+                <button id="chatbotSend">发送</button>
+            </div>
+        </div>
+        <div class="chatbot-bubble" id="chatbotBubble">
+            <div class="bubble-content">
+                <div class="bubble-text" id="bubbleText">正在加载美食知识...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+            "红菜汤": [
+                {
+                    user: "美食爱好者",
+                    avatar: "美",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "红菜汤真的太棒了！颜色鲜艳，味道浓郁，特别是配上酸奶油，简直是绝配。在家按照步骤做，味道和餐厅里的一样好！",
+                    date: "2024-01-15"
+                },
+                {
+                    user: "俄罗斯留学生",
+                    avatar: "俄",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "作为在俄罗斯生活的人，红菜汤是我最想念的家乡味道。这个制作方法很正宗，特别是红菜头的处理方式，完全还原了俄罗斯的味道。",
+                    date: "2024-01-12"
+                },
+                {
+                    user: "厨房新手",
+                    avatar: "新",
+                    rating: "⭐⭐⭐⭐",
+                    content: "第一次做红菜汤，按照步骤来很成功！虽然花了一些时间，但是看到家人满意的表情，一切都值得。小贴士很有用！",
+                    date: "2024-01-10"
+                }
+            ],
+            "俄式饺子": [
+                {
+                    user: "面食达人",
+                    avatar: "面",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "俄式饺子比中国饺子更大更厚实，口感很特别。馅料很丰富，特别是配酸奶油，味道层次很丰富。制作过程虽然复杂，但是值得！",
+                    date: "2024-01-14"
+                },
+                {
+                    user: "家庭主妇",
+                    avatar: "家",
+                    rating: "⭐⭐⭐⭐",
+                    content: "周末全家一起包俄式饺子，孩子们都很喜欢。面团要揉得够久，这样饺子皮才会筋道。煮的时候要加盐，这样饺子不会破。",
+                    date: "2024-01-11"
+                }
+            ],
+            "莫斯科烤鸭": [
+                {
+                    user: "高级厨师",
+                    avatar: "厨",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "莫斯科烤鸭的制作工艺很复杂，但是成品真的很棒！外酥内嫩，香味浓郁。填料的选择很关键，苹果和洋葱的搭配很完美。",
+                    date: "2024-01-13"
+                },
+                {
+                    user: "美食博主",
+                    avatar: "博",
+                    rating: "⭐⭐⭐⭐",
+                    content: "这道菜需要很多耐心，但是结果很惊艳！烤制过程中要经常翻面，确保受热均匀。配菜的制作也很重要，用鸭油烤制的蔬菜特别香。",
+                    date: "2024-01-09"
+                }
+            ],
+            "鱼子酱": [
+                {
+                    user: "奢华美食家",
+                    avatar: "奢",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "鱼子酱真的是俄罗斯的珍品！口感鲜美，营养丰富。用贝壳勺舀取是正确的做法，避免金属接触影响味道。配薄饼和酸奶油是经典搭配。",
+                    date: "2024-01-16"
+                },
+                {
+                    user: "海鲜爱好者",
+                    avatar: "海",
+                    rating: "⭐⭐⭐⭐",
+                    content: "第一次尝试鱼子酱，味道很特别。制作过程虽然简单，但是选料很关键。新鲜的鲟鱼卵是成功的关键，腌制时间要掌握好。",
+                    date: "2024-01-08"
+                }
+            ],
+            "鱼汤": [
+                {
+                    user: "汤品专家",
+                    avatar: "汤",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "鱼汤很鲜美，制作方法很正宗。选择新鲜的鱼类很重要，炖煮时间要掌握好。加入白葡萄酒的建议很棒，增加了汤的香味。",
+                    date: "2024-01-15"
+                },
+                {
+                    user: "健康饮食者",
+                    avatar: "健",
+                    rating: "⭐⭐⭐⭐",
+                    content: "鱼汤营养丰富，制作简单。蔬菜的搭配很好，土豆和胡萝卜增加了汤的甜味。适合家庭制作，老少皆宜。",
+                    date: "2024-01-07"
+                }
+            ],
+            "圣彼得堡沙拉": [
+                {
+                    user: "沙拉爱好者",
+                    avatar: "沙",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "圣彼得堡沙拉很清爽，制作简单。所有食材切成大小一致的丁状很重要，这样口感才会好。蛋黄酱的用量要适中，不能太油腻。",
+                    date: "2024-01-14"
+                },
+                {
+                    user: "减肥达人",
+                    avatar: "减",
+                    rating: "⭐⭐⭐⭐",
+                    content: "这道沙拉很适合减肥期间食用，营养均衡，热量不高。冷藏后味道更好，夏天吃很清爽。可以加入一些香草增加香味。",
+                    date: "2024-01-06"
+                }
+            ],
+            "俄式蛋糕": [
+                {
+                    user: "甜点师",
+                    avatar: "甜",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "俄式蛋糕的制作工艺很精细，面糊要调制得均匀。烤制时间要掌握好，避免过干或过湿。装饰要美观，增加食欲。",
+                    date: "2024-01-13"
+                },
+                {
+                    user: "烘焙爱好者",
+                    avatar: "烘",
+                    rating: "⭐⭐⭐⭐",
+                    content: "周末尝试制作俄式蛋糕，虽然过程复杂，但是结果很满意。夹层的果酱选择很重要，要选择不太甜的果酱。冷藏后味道更好。",
+                    date: "2024-01-05"
+                }
+            ]
+        };
+
+        // 美食数据
+        const dishDetails = {
+            "红菜汤": {
+                intro: "红菜汤是俄罗斯最著名的传统汤品，以红菜头为主要原料，配以牛肉、土豆等食材。这道汤品营养丰富，口感浓郁，是俄罗斯家庭餐桌上的常客。",
+                ingredients: [
+                    { name: "红菜头", description: "主要原料，提供独特颜色" },
+                    { name: "牛肉", description: "增加汤品的鲜味" },
+                    { name: "土豆", description: "增加汤品的饱腹感" },
+                    { name: "洋葱", description: "提升汤品的香味" },
+                    { name: "胡萝卜", description: "增加甜味和营养" },
+                    { name: "番茄", description: "增加酸味和颜色" }
+                ],
+                steps: [
+                    { title: "准备食材", description: "将红菜头、牛肉、土豆等食材洗净切块备用。" },
+                    { title: "炖煮牛肉", description: "将牛肉放入锅中，加入清水，大火煮开后转小火炖煮1小时。" },
+                    { title: "处理红菜头", description: "将红菜头切丝，用盐腌制30分钟，去除多余水分。" },
+                    { title: "炒制蔬菜", description: "热锅下油，炒制洋葱、胡萝卜，加入红菜头丝炒制。" },
+                    { title: "合并炖煮", description: "将炒制的蔬菜加入牛肉汤中，继续炖煮30分钟。" },
+                    { title: "调味装盘", description: "加入盐、胡椒调味，撒上香菜即可享用。" }
+                ],
+                tips: "制作红菜汤时，红菜头要先用盐腌制，这样可以去除涩味。炖煮时间要足够，让各种食材的味道充分融合。最后可以加入一勺酸奶油，增加汤品的层次感。",
+                difficulty: "中等",
+                relatedDishes: [
+                    { name: "俄式饺子", original: "Пельмени" },
+                    { name: "俄式薄饼", original: "Блины" },
+                    { name: "牛肉汤", original: "Бульон" }
+                ]
+            },
+            "俄式饺子": {
+                intro: "俄式饺子是俄罗斯传统面食，与中国饺子相似但更大更厚实。通常以猪肉、牛肉为馅料，配以洋葱、胡椒等调料，是俄罗斯家庭聚餐的必备美食。",
+                ingredients: [
+                    { name: "面粉", description: "制作饺子皮的主要原料" },
+                    { name: "猪肉", description: "饺子馅的主要肉类" },
+                    { name: "牛肉", description: "增加馅料的鲜味" },
+                    { name: "洋葱", description: "提升馅料的香味" },
+                    { name: "鸡蛋", description: "增加馅料的粘性" },
+                    { name: "胡椒", description: "调味料" }
+                ],
+                steps: [
+                    { title: "制作面团", description: "将面粉、鸡蛋、盐混合，加入适量水揉成光滑面团，醒发30分钟。" },
+                    { title: "准备馅料", description: "将猪肉、牛肉剁碎，加入洋葱末、鸡蛋、盐、胡椒搅拌均匀。" },
+                    { title: "擀制面皮", description: "将面团擀成薄片，用圆形模具切出饺子皮。" },
+                    { title: "包制饺子", description: "在饺子皮中央放入馅料，对折捏紧边缘，形成饺子形状。" },
+                    { title: "煮制饺子", description: "将饺子放入沸水中，煮至浮起后再煮3-5分钟即可。" },
+                    { title: "调味享用", description: "可以配以醋、酱油或酸奶油食用。" }
+                ],
+                tips: "制作俄式饺子时，面团要揉得光滑有弹性。馅料要搅拌均匀，确保口感一致。煮饺子时要用大火，让饺子充分受热。",
+                difficulty: "中等",
+                relatedDishes: [
+                    { name: "红菜汤", original: "Борщ" },
+                    { name: "俄式薄饼", original: "Блины" },
+                    { name: "肉饼", original: "Котлеты" }
+                ]
+            },
+            "俄式薄饼": {
+                intro: "俄式薄饼是俄罗斯传统面食，类似中国的煎饼。通常以面粉、鸡蛋、牛奶为原料，制作成薄而软的面饼，可以配以各种馅料食用。",
+                ingredients: [
+                    { name: "面粉", description: "制作薄饼的主要原料" },
+                    { name: "鸡蛋", description: "增加薄饼的韧性" },
+                    { name: "牛奶", description: "增加薄饼的香味" },
+                    { name: "黄油", description: "增加薄饼的香味" },
+                    { name: "糖", description: "调味料" },
+                    { name: "盐", description: "调味料" }
+                ],
+                steps: [
+                    { title: "调制面糊", description: "将面粉、鸡蛋、牛奶、糖、盐混合，搅拌成光滑的面糊。" },
+                    { title: "静置面糊", description: "将面糊静置30分钟，让面粉充分吸收液体。" },
+                    { title: "热锅准备", description: "平底锅加热，刷上一层薄薄的黄油。" },
+                    { title: "摊制薄饼", description: "舀一勺面糊倒入锅中，快速摊成圆形薄饼。" },
+                    { title: "翻面煎制", description: "待薄饼底部定型后翻面，煎至两面金黄。" },
+                    { title: "装盘享用", description: "可以配以果酱、蜂蜜或咸味馅料食用。" }
+                ],
+                tips: "制作俄式薄饼时，面糊要调制得稀一些，这样摊出的薄饼更薄更软。煎制时火候要适中，避免煎糊。可以提前准备好各种馅料，增加薄饼的丰富性。",
+                difficulty: "简单",
+                relatedDishes: [
+                    { name: "红菜汤", original: "Борщ" },
+                    { name: "俄式饺子", original: "Пельмени" },
+                    { name: "煎饼", original: "Оладьи" }
+                ]
+            },
+            "牛肉斯特罗加诺夫": {
+                intro: "牛肉斯特罗加诺夫是一道经典的俄式菜肴，以嫩牛肉为主料，配以蘑菇、洋葱等食材，用酸奶油调味。这道菜口感丰富，是俄罗斯贵族餐桌上的珍品。",
+                ingredients: [
+                    { name: "牛肉", description: "主要原料，选择嫩牛肉" },
+                    { name: "蘑菇", description: "增加菜肴的香味" },
+                    { name: "洋葱", description: "提升菜肴的香味" },
+                    { name: "酸奶油", description: "增加菜肴的酸味" },
+                    { name: "白葡萄酒", description: "增加菜肴的香味" },
+                    { name: "面粉", description: "用于勾芡" }
+                ],
+                steps: [
+                    { title: "处理牛肉", description: "将牛肉切成条状，用盐、胡椒腌制15分钟。" },
+                    { title: "炒制牛肉", description: "热锅下油，将牛肉炒至变色，盛起备用。" },
+                    { title: "炒制蔬菜", description: "在同一锅中炒制洋葱、蘑菇，炒至软烂。" },
+                    { title: "合并炖煮", description: "将牛肉重新放入锅中，加入白葡萄酒炖煮。" },
+                    { title: "调味收汁", description: "加入酸奶油、盐、胡椒调味，用面粉勾芡。" },
+                    { title: "装盘享用", description: "撒上香菜，配以米饭或面包食用。" }
+                ],
+                tips: "制作牛肉斯特罗加诺夫时，牛肉要选择嫩一些的部位。炒制时要掌握火候，避免牛肉过老。酸奶油的加入要适量，既要增加酸味，又不能掩盖其他食材的味道。",
+                difficulty: "中等",
+                relatedDishes: [
+                    { name: "红菜汤", original: "Борщ" },
+                    { name: "俄式烤肉", original: "Шашлык" },
+                    { name: "炖肉", original: "Тушеное мясо" }
+                ]
+            },
+            "俄式烤肉": {
+                intro: "俄式烤肉是俄罗斯传统烧烤美食，通常以羊肉、牛肉为主料，配以各种香料腌制。这道菜体现了俄罗斯人豪爽的性格，是聚会聚餐的必备美食。",
+                ingredients: [
+                    { name: "羊肉", description: "主要原料，选择嫩羊肉" },
+                    { name: "牛肉", description: "增加肉类的丰富性" },
+                    { name: "洋葱", description: "腌制调料" },
+                    { name: "大蒜", description: "腌制调料" },
+                    { name: "柠檬", description: "增加酸味" },
+                    { name: "香料", description: "腌制调料" }
+                ],
+                steps: [
+                    { title: "准备肉类", description: "将羊肉、牛肉切成块状，大小适中。" },
+                    { title: "调制腌料", description: "将洋葱、大蒜、柠檬汁、香料混合制成腌料。" },
+                    { title: "腌制肉类", description: "将肉类与腌料混合，腌制2-4小时。" },
+                    { title: "串制烤肉", description: "将腌制好的肉类串在烤肉签上。" },
+                    { title: "烤制肉类", description: "在炭火上烤制，不断翻动，烤至熟透。" },
+                    { title: "调味享用", description: "可以配以各种蘸料食用。" }
+                ],
+                tips: "制作俄式烤肉时，腌制时间要足够，让香料充分渗透到肉类中。烤制时要掌握火候，避免外焦内生。可以准备多种蘸料，增加烤肉的丰富性。",
+                difficulty: "简单",
+                relatedDishes: [
+                    { name: "红菜汤", original: "Борщ" },
+                    { name: "牛肉斯特罗加诺夫", original: "Бефстроганов" },
+                    { name: "炖肉", original: "Тушеное мясо" }
+                ]
+            },
+            "俄式沙拉": {
+                intro: "俄式沙拉是俄罗斯传统凉菜，以土豆、胡萝卜、鸡蛋等食材为主，配以蛋黄酱调味。这道沙拉营养丰富，口感清爽，是俄罗斯家庭聚餐的必备凉菜。",
+                ingredients: [
+                    { name: "土豆", description: "主要原料，增加饱腹感" },
+                    { name: "胡萝卜", description: "增加甜味和营养" },
+                    { name: "鸡蛋", description: "增加蛋白质" },
+                    { name: "黄瓜", description: "增加清爽口感" },
+                    { name: "蛋黄酱", description: "主要调味料" },
+                    { name: "盐", description: "调味料" }
+                ],
+                steps: [
+                    { title: "煮制食材", description: "将土豆、胡萝卜、鸡蛋煮熟，晾凉备用。" },
+                    { title: "切制食材", description: "将所有食材切成小丁，大小要一致。" },
+                    { title: "调制沙拉", description: "将切好的食材放入大碗中，加入蛋黄酱、盐调味。" },
+                    { title: "搅拌均匀", description: "用勺子轻轻搅拌，让所有食材充分混合。" },
+                    { title: "冷藏定型", description: "将沙拉放入冰箱冷藏1小时，让味道充分融合。" },
+                    { title: "装盘享用", description: "可以撒上一些香草装饰，增加美观性。" }
+                ],
+                tips: "制作俄式沙拉时，所有食材要切成大小一致的丁状。蛋黄酱的用量要适中，既要让沙拉有味道，又不能过于油腻。冷藏时间要足够，让各种食材的味道充分融合。",
+                difficulty: "简单",
+                relatedDishes: [
+                    { name: "红菜汤", original: "Борщ" },
+                    { name: "俄式薄饼", original: "Блины" },
+                    { name: "凉菜", original: "Холодные закуски" }
+                ]
+            },
+            "俄式煎饼": {
+                intro: "俄式煎饼是俄罗斯传统早餐美食，与薄饼不同，煎饼更厚实，通常配以果酱、蜂蜜或咸味馅料食用。",
+                ingredients: [
+                    { name: "面粉", description: "制作煎饼的主要原料" },
+                    { name: "鸡蛋", description: "增加煎饼的韧性" },
+                    { name: "牛奶", description: "增加煎饼的香味" },
+                    { name: "黄油", description: "增加煎饼的香味" },
+                    { name: "糖", description: "调味料" },
+                    { name: "盐", description: "调味料" }
+                ],
+                steps: [
+                    { title: "调制面糊", description: "将面粉、鸡蛋、牛奶、糖、盐混合，搅拌成较稠的面糊。" },
+                    { title: "静置面糊", description: "将面糊静置30分钟，让面粉充分吸收液体。" },
+                    { title: "热锅准备", description: "平底锅加热，刷上一层薄薄的黄油。" },
+                    { title: "摊制煎饼", description: "舀一勺面糊倒入锅中，摊成较厚的圆形煎饼。" },
+                    { title: "翻面煎制", description: "待煎饼底部定型后翻面，煎至两面金黄，内部熟透。" },
+                    { title: "装盘享用", description: "可以配以果酱、蜂蜜或咸味馅料食用。" }
+                ],
+                tips: "制作俄式煎饼时，面糊要调制得稠一些，这样摊出的煎饼更厚实。煎制时火候要适中，确保内部熟透。可以提前准备好各种馅料，增加煎饼的丰富性。",
+                difficulty: "简单",
+                relatedDishes: [
+                    { name: "红菜汤", original: "Борщ" },
+                    { name: "俄式薄饼", original: "Блины" },
+                    { name: "煎饼", original: "Оладьи" }
+                ]
+            },
+            "俄式炖肉": {
+                intro: "俄式炖肉是俄罗斯传统家常菜，以各种肉类为主料，配以土豆、胡萝卜等蔬菜，用文火慢炖而成。这道菜营养丰富，口感浓郁，是俄罗斯家庭餐桌上的常客。",
+                ingredients: [
+                    { name: "牛肉", description: "主要原料，选择嫩牛肉" },
+                    { name: "土豆", description: "增加饱腹感" },
+                    { name: "胡萝卜", description: "增加甜味和营养" },
+                    { name: "洋葱", description: "提升香味" },
+                    { name: "番茄", description: "增加酸味" },
+                    { name: "香料", description: "调味料" }
+                ],
+                steps: [
+                    { title: "处理肉类", description: "将牛肉切成块状，用盐、胡椒腌制15分钟。" },
+                    { title: "炒制肉类", description: "热锅下油，将牛肉炒至变色，盛起备用。" },
+                    { title: "炒制蔬菜", description: "在同一锅中炒制洋葱、胡萝卜，炒至软烂。" },
+                    { title: "合并炖煮", description: "将牛肉重新放入锅中，加入土豆、番茄炖煮。" },
+                    { title: "调味收汁", description: "加入盐、胡椒、香料调味，炖煮至肉类软烂。" },
+                    { title: "装盘享用", description: "撒上香菜，配以面包食用。" }
+                ],
+                tips: "制作俄式炖肉时，肉类要选择嫩一些的部位。炖煮时间要足够，让肉类充分软烂。可以加入一些红酒，增加炖肉的香味。",
+                difficulty: "中等",
+                relatedDishes: [
+                    { name: "红菜汤", original: "Борщ" },
+                    { name: "牛肉斯特罗加诺夫", original: "Бефстроганов" },
+                    { name: "俄式烤肉", original: "Шашлык" }
+                ]
+            },
+            "莫斯科烤鸭": {
+                intro: "莫斯科烤鸭是俄罗斯传统名菜，以鸭子为主料，配以苹果、洋葱等食材，用传统方法烤制而成。这道菜外酥内嫩，香味浓郁，是俄罗斯宫廷料理的代表。",
+                ingredients: [
+                    { name: "鸭子", description: "主要原料，选择肥嫩的鸭子" },
+                    { name: "苹果", description: "增加甜味和香味" },
+                    { name: "洋葱", description: "提升香味" },
+                    { name: "胡萝卜", description: "增加甜味" },
+                    { name: "土豆", description: "配菜" },
+                    { name: "香料", description: "调味料" }
+                ],
+                steps: [
+                    { title: "处理鸭子", description: "将鸭子洗净，用盐、胡椒腌制2小时。" },
+                    { title: "准备填料", description: "将苹果、洋葱切块，塞入鸭子内部。" },
+                    { title: "烤制鸭子", description: "将鸭子放入烤箱，200度烤制2小时，期间翻面。" },
+                    { title: "制作配菜", description: "将土豆、胡萝卜切块，用鸭油烤制。" },
+                    { title: "制作酱汁", description: "用烤鸭的汁液制作酱汁，加入香料调味。" },
+                    { title: "装盘享用", description: "将烤鸭切片，配以蔬菜和酱汁食用。" }
+                ],
+                tips: "制作莫斯科烤鸭时，鸭子要选择肥嫩的品种。烤制时要经常翻面，确保受热均匀。填料要丰富，增加香味。",
+                difficulty: "困难",
+                relatedDishes: [
+                    { name: "红菜汤", original: "Борщ" },
+                    { name: "鱼子酱", original: "Икра" },
+                    { name: "俄式烤肉", original: "Шашлык" }
+                ]
+            },
+            "鱼子酱": {
+                intro: "鱼子酱是俄罗斯的珍贵美食，以鲟鱼卵为原料，经过精心腌制而成。这种美食口感鲜美，营养丰富，是俄罗斯贵族餐桌上的珍品。",
+                ingredients: [
+                    { name: "鲟鱼卵", description: "主要原料，新鲜的鲟鱼卵" },
+                    { name: "盐", description: "腌制调料" },
+                    { name: "柠檬", description: "增加酸味" },
+                    { name: "洋葱", description: "增加香味" },
+                    { name: "香草", description: "调味料" }
+                ],
+                steps: [
+                    { title: "处理鱼卵", description: "将鲟鱼卵洗净，去除杂质。" },
+                    { title: "腌制鱼卵", description: "用盐腌制鱼卵，时间要掌握好。" },
+                    { title: "调味", description: "加入柠檬汁、洋葱末等调料。" },
+                    { title: "冷藏", description: "将鱼子酱放入冰箱冷藏保存。" },
+                    { title: "装盘", description: "用贝壳勺舀取鱼子酱，避免金属接触。" },
+                    { title: "享用", description: "配以薄饼、酸奶油或伏特加食用。" }
+                ],
+                tips: "制作鱼子酱时，要选择新鲜的鲟鱼卵。腌制时间要掌握好，不能过咸。保存时要密封冷藏。",
+                difficulty: "简单",
+                relatedDishes: [
+                    { name: "红菜汤", original: "Борщ" },
+                    { name: "俄式薄饼", original: "Блины" },
+                    { name: "莫斯科烤鸭", original: "Московская утка" }
+                ]
+            },
+            "鱼汤": {
+                intro: "鱼汤是俄罗斯传统汤品，以新鲜鱼类为主料，配以土豆、胡萝卜等蔬菜，用文火慢炖而成。这道汤品营养丰富，味道鲜美，是俄罗斯家庭餐桌上的常客。",
+                ingredients: [
+                    { name: "鱼类", description: "主要原料，选择新鲜的鱼类" },
+                    { name: "土豆", description: "增加饱腹感" },
+                    { name: "胡萝卜", description: "增加甜味" },
+                    { name: "洋葱", description: "提升香味" },
+                    { name: "番茄", description: "增加酸味" },
+                    { name: "香草", description: "调味料" }
+                ],
+                steps: [
+                    { title: "处理鱼类", description: "将鱼类洗净，去除内脏和鳞片。" },
+                    { title: "准备蔬菜", description: "将土豆、胡萝卜、洋葱切块。" },
+                    { title: "炖煮鱼汤", description: "将鱼类和蔬菜放入锅中，加入清水炖煮。" },
+                    { title: "调味", description: "加入盐、胡椒、香草调味。" },
+                    { title: "炖煮", description: "用文火炖煮30分钟，让味道充分融合。" },
+                    { title: "装盘享用", description: "撒上香菜，配以面包食用。" }
+                ],
+                tips: "制作鱼汤时，要选择新鲜的鱼类。炖煮时间要掌握好，不能过久。可以加入一些白葡萄酒，增加香味。",
+                difficulty: "简单",
+                relatedDishes: [
+                    { name: "红菜汤", original: "Борщ" },
+                    { name: "俄式薄饼", original: "Блины" },
+                    { name: "俄式饺子", original: "Пельмени" }
+                ]
+            },
+            "圣彼得堡沙拉": {
+                intro: "圣彼得堡沙拉是圣彼得堡地区的特色凉菜，以土豆、胡萝卜、鸡蛋等食材为主，配以蛋黄酱调味。这道沙拉营养丰富，口感清爽，体现了圣彼得堡地区的饮食特色。",
+                ingredients: [
+                    { name: "土豆", description: "主要原料，增加饱腹感" },
+                    { name: "胡萝卜", description: "增加甜味和营养" },
+                    { name: "鸡蛋", description: "增加蛋白质" },
+                    { name: "黄瓜", description: "增加清爽口感" },
+                    { name: "蛋黄酱", description: "主要调味料" },
+                    { name: "盐", description: "调味料" }
+                ],
+                steps: [
+                    { title: "煮制食材", description: "将土豆、胡萝卜、鸡蛋煮熟，晾凉备用。" },
+                    { title: "切制食材", description: "将所有食材切成小丁，大小要一致。" },
+                    { title: "调制沙拉", description: "将切好的食材放入大碗中，加入蛋黄酱、盐调味。" },
+                    { title: "搅拌均匀", description: "用勺子轻轻搅拌，让所有食材充分混合。" },
+                    { title: "冷藏定型", description: "将沙拉放入冰箱冷藏1小时，让味道充分融合。" },
+                    { title: "装盘享用", description: "可以撒上一些香草装饰，增加美观性。" }
+                ],
+                tips: "制作圣彼得堡沙拉时，所有食材要切成大小一致的丁状。蛋黄酱的用量要适中，既要让沙拉有味道，又不能过于油腻。可以加入一些柠檬汁，增加清爽口感。",
+                difficulty: "简单",
+                relatedDishes: [
+                    { name: "红菜汤", original: "Борщ" },
+                    { name: "俄式薄饼", original: "Блины" },
+                    { name: "凉菜", original: "Холодные закуски" }
+                ]
+            },
+            "俄式蛋糕": {
+                intro: "俄式蛋糕是俄罗斯传统甜点，以面粉、鸡蛋、奶油为原料，制作成松软香甜的蛋糕。这种蛋糕口感丰富，层次分明，是俄罗斯家庭聚会的必备甜点。",
+                ingredients: [
+                    { name: "面粉", description: "制作蛋糕的主要原料" },
+                    { name: "鸡蛋", description: "增加蛋糕的韧性" },
+                    { name: "奶油", description: "增加蛋糕的香味" },
+                    { name: "糖", description: "调味料" },
+                    { name: "香草", description: "增加香味" },
+                    { name: "果酱", description: "装饰和调味" }
+                ],
+                steps: [
+                    { title: "调制面糊", description: "将面粉、鸡蛋、奶油、糖、香草混合，搅拌成光滑的面糊。" },
+                    { title: "烤制蛋糕", description: "将面糊倒入烤盘，放入烤箱烤制。" },
+                    { title: "制作夹层", description: "将蛋糕切成片，中间夹入果酱。" },
+                    { title: "装饰蛋糕", description: "在蛋糕表面涂抹奶油，进行装饰。" },
+                    { title: "冷藏定型", description: "将蛋糕放入冰箱冷藏，让味道充分融合。" },
+                    { title: "切片享用", description: "将蛋糕切片，配以茶或咖啡食用。" }
+                ],
+                tips: "制作俄式蛋糕时，面糊要调制得均匀。烤制时间要掌握好，避免过干或过湿。装饰要美观，增加食欲。",
+                difficulty: "中等",
+                relatedDishes: [
+                    { name: "红菜汤", original: "Борщ" },
+                    { name: "俄式薄饼", original: "Блины" },
+                    { name: "蜂蜜蛋糕", original: "Медовик" }
+                ]
+            }
+        };
+
+        // 美食评论数据
+        const dishCommentsData = {
+            "红菜汤": [
+                {
+                    user: "美食爱好者",
+                    avatar: "🍽️",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "红菜汤真的很棒！颜色鲜艳，味道浓郁，营养丰富。制作过程虽然有点复杂，但是结果很值得。",
+                    date: "2024-01-15"
+                },
+                {
+                    user: "俄罗斯文化迷",
+                    avatar: "🇷🇺",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "正宗的俄罗斯红菜汤！在莫斯科吃过一次，这个配方很接近当地的味道。酸奶油是点睛之笔。",
+                    date: "2024-01-10"
+                },
+                {
+                    user: "家庭主妇",
+                    avatar: "👩‍🍳",
+                    rating: "⭐⭐⭐⭐",
+                    content: "家人很喜欢这道汤，特别是冬天喝很暖和。红菜头的颜色很漂亮，孩子们也爱吃。",
+                    date: "2024-01-08"
+                }
+            ],
+            "俄式饺子": [
+                {
+                    user: "饺子控",
+                    avatar: "🥟",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "俄式饺子比中式饺子更大更厚实，馅料很丰富。配酸奶油吃很特别，值得尝试！",
+                    date: "2024-01-12"
+                },
+                {
+                    user: "美食探索者",
+                    avatar: "🔍",
+                    rating: "⭐⭐⭐⭐",
+                    content: "制作过程有点复杂，但是味道很好。面团要揉得光滑，馅料要搅拌均匀。",
+                    date: "2024-01-05"
+                }
+            ],
+            "俄式薄饼": [
+                {
+                    user: "早餐达人",
+                    avatar: "🌅",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "俄式薄饼很软很香，配果酱吃很棒！制作简单，适合早餐。",
+                    date: "2024-01-14"
+                },
+                {
+                    user: "面食爱好者",
+                    avatar: "🍜",
+                    rating: "⭐⭐⭐⭐",
+                    content: "薄饼很薄很软，口感很好。可以配各种馅料，很灵活。",
+                    date: "2024-01-07"
+                }
+            ],
+            "莫斯科烤鸭": [
+                {
+                    user: "高级料理爱好者",
+                    avatar: "🦆",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "莫斯科烤鸭真的很棒！外酥内嫩，香味浓郁。制作过程虽然复杂，但是结果很值得。",
+                    date: "2024-01-13"
+                },
+                {
+                    user: "俄罗斯美食迷",
+                    avatar: "🍽️",
+                    rating: "⭐⭐⭐⭐",
+                    content: "正宗的俄罗斯宫廷料理！鸭肉很嫩，配菜也很丰富。",
+                    date: "2024-01-06"
+                }
+            ],
+            "鱼子酱": [
+                {
+                    user: "奢华美食爱好者",
+                    avatar: "💎",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "鱼子酱真的很珍贵！口感鲜美，营养丰富。配薄饼和酸奶油吃很棒。",
+                    date: "2024-01-11"
+                },
+                {
+                    user: "俄罗斯文化迷",
+                    avatar: "🇷🇺",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "正宗的俄罗斯贵族美食！虽然价格昂贵，但是味道确实很棒。",
+                    date: "2024-01-09"
+                }
+            ]
+        };
+
+        // 从URL参数获取美食信息
+        function getDishFromURL() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return {
+                title: urlParams.get('title') || '红菜汤',
+                original: urlParams.get('original') || 'Борщ',
+                rating: urlParams.get('rating') || '4.8',
+                time: urlParams.get('time') || '45分钟',
+                img: urlParams.get('img') || 'https://images.unsplash.com/photo-1597314875171-9ff9ef1cfe4b?q=80&w=1200&auto=format&fit=crop'
+            };
+        }
+
+        // 渲染美食详情
+        function renderDishDetail() {
+            const dishInfo = getDishFromURL();
+            const dishData = dishDetails[dishInfo.title] || dishDetails['红菜汤'];
+
+            // 更新页面标题和基本信息
+            document.getElementById('dish-title').textContent = dishInfo.title;
+            document.getElementById('dish-original').textContent = dishInfo.original;
+            document.getElementById('dish-image').src = dishInfo.img;
+            document.getElementById('dish-image').alt = dishInfo.title;
+            document.getElementById('dish-intro').textContent = dishData.intro;
+            document.getElementById('cooking-time').textContent = dishInfo.time;
+            document.getElementById('difficulty').textContent = dishData.difficulty;
+            document.getElementById('rating-number').textContent = dishInfo.rating;
+            document.getElementById('cooking-tips').textContent = dishData.tips;
+
+            // 渲染评分星星
+            const ratingStars = document.getElementById('rating-stars');
+            const rating = parseFloat(dishInfo.rating);
+            ratingStars.textContent = '★'.repeat(Math.floor(rating));
+
+            // 渲染食材
+            const ingredientsContainer = document.getElementById('ingredients');
+            ingredientsContainer.innerHTML = '';
+            dishData.ingredients.forEach(ingredient => {
+                const ingredientElement = document.createElement('div');
+                ingredientElement.className = 'ingredient';
+                ingredientElement.innerHTML = `
+                    <h3>${ingredient.name}</h3>
+                    <p>${ingredient.description}</p>
+                `;
+                ingredientsContainer.appendChild(ingredientElement);
+            });
+
+            // 渲染制作步骤
+            const stepsContainer = document.getElementById('cooking-steps');
+            stepsContainer.innerHTML = '';
+            dishData.steps.forEach(step => {
+                const stepElement = document.createElement('div');
+                stepElement.className = 'step';
+                stepElement.innerHTML = `
+                    <div class="step-content">
+                        <h3>${step.title}</h3>
+                        <p>${step.description}</p>
+                    </div>
+                `;
+                stepsContainer.appendChild(stepElement);
+            });
+
+            // 渲染相关美食
+            const relatedContainer = document.getElementById('related-dishes');
+            relatedContainer.innerHTML = '';
+            dishData.relatedDishes.forEach(dish => {
+                const dishElement = document.createElement('div');
+                dishElement.className = 'related-dish';
+                dishElement.innerHTML = `
+                    <h4>${dish.name}</h4>
+                    <p>${dish.original}</p>
+                `;
+                relatedContainer.appendChild(dishElement);
+            });
+
+            // 渲染评论
+            const commentsContainer = document.getElementById('comments-section');
+            commentsContainer.innerHTML = '';
+            const dishComments = dishCommentsData[dishInfo.title] || [];
+            dishComments.forEach(comment => {
+                const commentElement = document.createElement('div');
+                commentElement.className = 'comment';
+                commentElement.innerHTML = `
+                    <div class="comment-header">
+                        <div class="comment-avatar">${comment.avatar}</div>
+                        <div class="comment-user">${comment.user}</div>
+                        <div class="comment-rating">${comment.rating}</div>
+                    </div>
+                    <div class="comment-content">${comment.content}</div>
+                    <div class="comment-date">${comment.date}</div>
+                `;
+                commentsContainer.appendChild(commentElement);
+            });
+        }
+
+        // 主题切换
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+
+        // 语言切换
+        function toggleLanguage() {
+            // 这里可以添加多语言支持
+            console.log('语言切换功能');
+        }
+
+        // Chatbot功能
+        let bubbleInterval;
+        const bubbleMessages = [
+            // 美食介绍
+            '您知道红菜汤是俄罗斯的国汤吗？',
+            '俄式饺子比中国饺子更大更厚实！',
+            '俄式薄饼可以配鱼子酱！',
+            '俄罗斯的蜂蜜蛋糕很受欢迎！',
+            '西伯利亚的鱼汤特别鲜美！',
+            '乌拉尔地区的野味很有特色！',
+            '俄式烤肉配伏特加最棒！',
+            '俄罗斯的鱼子酱世界闻名！',
+            
+            // 城市介绍
+            '莫斯科是俄罗斯的首都，红场和克里姆林宫是必游景点！',
+            '圣彼得堡被誉为"北方威尼斯"，涅瓦河穿城而过！',
+            '喀山是鞑靼斯坦的首府，伊斯兰文化与东正教和谐共存！',
+            '叶卡捷琳堡是乌拉尔地区的中心城市，欧亚分界线在此！',
+            '新西伯利亚是西伯利亚的科技中心，年轻而充满活力！',
+            '符拉迪沃斯托克面向太平洋，是连接东西方的重要桥梁！',
+            '索契是俄罗斯的度假胜地，2014年冬奥会举办地！',
+            '雅库茨克是世界上最寒冷的城市之一，极地文化独特！',
+            
+            // 景点介绍
+            '红场是莫斯科的心脏，见证了俄罗斯的历史变迁！',
+            '克里姆林宫是俄罗斯总统府，建筑宏伟壮观！',
+            '圣瓦西里大教堂色彩斑斓，是莫斯科的地标建筑！',
+            '冬宫是世界四大博物馆之一，艺术珍品无数！',
+            '涅瓦大街是圣彼得堡的主要街道，欧洲风情浓郁！',
+            '贝加尔湖是世界上最深的淡水湖，景色绝美！',
+            '高加索山脉雄伟壮丽，是登山爱好者的天堂！',
+            '勒拿河是西伯利亚的母亲河，孕育了丰富的文化！',
+            
+            // 文化介绍
+            '俄罗斯文学世界闻名，托尔斯泰、陀思妥耶夫斯基是文学巨匠！',
+            '俄罗斯芭蕾舞享誉世界，天鹅湖是最著名的作品！',
+            '俄罗斯音乐家柴可夫斯基创作了许多经典作品！',
+            '俄罗斯的东正教教堂建筑精美，金顶闪闪发光！',
+            '俄罗斯的套娃是传统工艺品，色彩鲜艳！',
+            '俄罗斯的伏特加酒精度很高，是国酒！',
+            '俄罗斯的冰雕艺术在冬季特别美丽！',
+            '俄罗斯的民间舞蹈热情奔放，充满活力！'
+        ];
+
+        function showRandomBubble() {
+            const randomMessage = bubbleMessages[Math.floor(Math.random() * bubbleMessages.length)];
+            document.getElementById('bubbleText').textContent = randomMessage;
+            document.getElementById('chatbotBubble').classList.remove('hide');
+            document.getElementById('chatbotBubble').classList.add('show');
+        }
+
+        function hideBubble() {
+            document.getElementById('chatbotBubble').classList.remove('show');
+            document.getElementById('chatbotBubble').classList.add('hide');
+        }
+
+        function toggleChatbot() {
+            const chatbotWindow = document.getElementById('chatbotWindow');
+            chatbotWindow.classList.toggle('show');
+        }
+
+        function closeChatbot() {
+            const chatbotWindow = document.getElementById('chatbotWindow');
+            chatbotWindow.classList.remove('show');
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatbotInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            // 添加用户消息
+            addMessage(message, 'user');
+            input.value = '';
+
+            // 模拟机器人回复
+            setTimeout(() => {
+                const responses = [
+                    '这是一个很有趣的问题！让我为您详细介绍...',
+                    '关于这个问题，我可以为您提供一些信息...',
+                    '您提到的这个方面确实很有特色！',
+                    '这是一个很好的问题，让我来回答您...',
+                    '关于俄罗斯文化，这确实是一个重要的话题...'
+                ];
+                const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                addMessage(randomResponse, 'bot');
+            }, 1000);
+        }
+
+        function addMessage(content, sender) {
+            const messagesContainer = document.getElementById('chatbotMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            messageDiv.innerHTML = `
+                <div class="message-content">${content}</div>
+            `;
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // 应用保存的主题
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.body.setAttribute('data-theme', savedTheme);
+
+            // 渲染美食详情
+            renderDishDetail();
+
+            // 绑定事件
+            document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+            document.getElementById('lang-toggle').addEventListener('click', toggleLanguage);
+
+            // Chatbot事件
+            document.getElementById('chatbotToggle').addEventListener('click', toggleChatbot);
+            document.getElementById('chatbotClose').addEventListener('click', closeChatbot);
+            document.getElementById('chatbotSend').addEventListener('click', sendMessage);
+            document.getElementById('chatbotInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+
+            // 启动气泡消息
+            bubbleInterval = setInterval(showRandomBubble, 10000);
+        });
+    </script>
+</body>
+</html>

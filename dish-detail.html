@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>美食详情 - 俄罗斯美食</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --brand: #2563eb;
+            --accent: #f59e0b;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --border: #334155;
+            --brand: #3b82f6;
+            --accent: #f59e0b;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--brand);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: var(--brand);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--border);
+            color: var(--text);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .content-area {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .info-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .info-card h3 {
+            margin-bottom: 15px;
+            color: var(--brand);
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .info-value {
+            color: var(--text);
+        }
+
+        .dish-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .dish-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--brand);
+        }
+
+        .dish-original {
+            font-size: 1.2rem;
+            color: var(--muted);
+            margin-bottom: 20px;
+        }
+
+        .dish-intro {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            color: var(--text);
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section h2 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--brand);
+        }
+
+        .ingredients {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .ingredient {
+            background: var(--bg);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--brand);
+        }
+
+        .ingredient h3 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            color: var(--text);
+        }
+
+        .ingredient p {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .cooking-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .step {
+            display: flex;
+            gap: 15px;
+            padding: 20px;
+            background: var(--bg);
+            border-radius: 8px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .step-number {
+            background: var(--brand);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .step-content h3 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            color: var(--text);
+        }
+
+        .step-content p {
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .cooking-tips {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 1px solid #f59e0b;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .cooking-tips h3 {
+            color: #92400e;
+            margin-bottom: 10px;
+        }
+
+        .cooking-tips p {
+            color: #78350f;
+            line-height: 1.6;
+        }
+
+        .related-dishes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .related-dish {
+            background: var(--bg);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .related-dish:hover {
+            transform: translateY(-2px);
+        }
+
+        .related-dish h4 {
+            margin-bottom: 5px;
+            color: var(--text);
+        }
+
+        .related-dish p {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .comments-section {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .comment {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .comment:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .comment-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .comment-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--brand);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-right: 12px;
+        }
+
+        .comment-user {
+            font-weight: 600;
+            color: var(--text);
+            margin-right: 10px;
+        }
+
+        .comment-rating {
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .comment-content {
+            color: var(--muted);
+            line-height: 1.5;
+            font-size: 0.9rem;
+        }
+
+        .comment-date {
+            color: var(--muted);
+            font-size: 0.8rem;
+            margin-top: 8px;
+            opacity: 0.7;
+        }
+
+        .back-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background: var(--brand);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .ingredients {
+                grid-template-columns: 1fr;
+            }
+            
+            .related-dishes {
+                grid-template-columns: 1fr;
+            }
+        }
+        /* Chatbot Styles - aligned with city page */
+        .chatbot-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .chatbot-toggle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--brand);
+            color: white;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .chatbot-toggle:hover {
+            background: #1d4ed8;
+            transform: scale(1.1);
+        }
+
+        .chatbot-window {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            width: 350px;
+            height: 500px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chatbot-window.show { display: flex; }
+
+        .chatbot-header {
+            background: var(--brand);
+            color: white;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chatbot-header h3 { margin: 0; font-size: 1.1rem; }
+
+        .chatbot-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message { max-width: 80%; word-wrap: break-word; }
+        .bot-message { align-self: flex-start; }
+        .user-message { align-self: flex-end; }
+
+        .message-content {
+            background: var(--bg);
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .user-message .message-content { background: var(--brand); color: #fff; }
+
+        .chatbot-input {
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+        }
+
+        .chatbot-input input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+
+        .chatbot-input input:focus { outline: none; border-color: var(--brand); }
+
+        .chatbot-input button {
+            padding: 8px 16px;
+            background: var(--brand);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.3s ease;
+        }
+
+        .chatbot-input button:hover { background: #1d4ed8; }
+
+        .chatbot-bubble {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            background: var(--brand);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 20px;
+            max-width: 250px;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .chatbot-bubble.show { opacity: 1; transform: translateY(0); }
+        .chatbot-bubble.hide { opacity: 0; transform: translateY(20px); }
+
+        @media (max-width: 768px) {
+            .chatbot-window { width: 300px; height: 400px; }
+            .chatbot-container { bottom: 10px; right: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">🍽️ 俄罗斯美食</div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" onclick="toggleTheme()">🌙 主题</button>
+                    <button class="btn btn-primary" onclick="toggleLanguage()">🌐 语言</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="main-content">
+            <div class="content-area">
+                <img id="dish-image" src="" alt="" class="dish-image">
+                <h1 id="dish-title">美食名称</h1>
+                <p id="dish-original">俄文名称</p>
+                <p id="dish-intro">美食介绍...</p>
+
+                <div class="section">
+                    <h2>🥘 食材清单</h2>
+                    <div class="ingredients" id="ingredients">
+                        <!-- 食材将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>👨‍🍳 制作步骤</h2>
+                    <div class="cooking-steps" id="cooking-steps">
+                        <!-- 制作步骤将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+
+                <div class="cooking-tips">
+                    <h3>💡 制作小贴士</h3>
+                    <p id="cooking-tips">制作小贴士...</p>
+                </div>
+
+                <div class="section">
+                    <h2>🍽️ 相关美食</h2>
+                    <div class="related-dishes" id="related-dishes">
+                        <!-- 相关美食将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="info-card">
+                    <h3>⏰ 基本信息</h3>
+                    <div class="info-item">
+                        <span class="info-label">制作时间</span>
+                        <span class="info-value" id="cooking-time">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">难度等级</span>
+                        <span class="info-value" id="difficulty">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">评分</span>
+                        <span class="info-value" id="rating-stars">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">评分数字</span>
+                        <span class="info-value" id="rating-number">-</span>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h3>💬 用户评论</h3>
+                    <div class="comments-section" id="comments-section">
+                        <!-- 评论将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <button class="back-btn" onclick="history.back()">← 返回首页</button>
+
+    <!-- Chatbot -->
+    <div class="chatbot-container">
+        <button class="chatbot-toggle" id="chatbotToggle">🤖🍽️</button>
+        <div class="chatbot-window" id="chatbotWindow">
+            <div class="chatbot-header">
+                <h3>美食助手</h3>
+                <button class="chatbot-close" id="chatbotClose">×</button>
+            </div>
+            <div class="chatbot-messages" id="chatbotMessages">
+                <div class="chatbot-message">
+                    <div class="message-avatar">🤖</div>
+                    <div class="message-content">您好！我是您的俄罗斯美食助手，有什么可以帮助您的吗？</div>
+                </div>
+            </div>
+            <div class="chatbot-input">
+                <input type="text" id="chatbotInput" placeholder="输入您的问题...">
+                <button id="chatbotSend">发送</button>
+            </div>
+        </div>
+        <div class="chatbot-bubble" id="chatbotBubble">
+            <div class="bubble-text" id="bubbleText">正在加载美食知识...</div>
+        </div>
+    </div>
+
+    <script>
+        // 美食评论数据
+        const dishCommentsData = {
+            "红菜汤": [
+                {
+                    user: "美食爱好者",
+                    avatar: "🍽️",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "红菜汤真的很棒！颜色鲜艳，味道浓郁，营养丰富。制作过程虽然有点复杂，但是结果很值得。",
+                    date: "2024-01-15"
+                },
+                {
+                    user: "俄罗斯文化迷",
+                    avatar: "🇷🇺",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "正宗的俄罗斯红菜汤！在莫斯科吃过一次，这个配方很接近当地的味道。酸奶油是点睛之笔。",
+                    date: "2024-01-10"
+                },
+                {
+                    user: "家庭主妇",
+                    avatar: "👩‍🍳",
+                    rating: "⭐⭐⭐⭐",
+                    content: "家人很喜欢这道汤，特别是冬天喝很暖和。红菜头的颜色很漂亮，孩子们也爱吃。",
+                    date: "2024-01-08"
+                }
+            ],
+            "俄式饺子": [
+                {
+                    user: "饺子控",
+                    avatar: "🥟",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "俄式饺子比中式饺子更大更厚实，馅料很丰富。配酸奶油吃很特别，值得尝试！",
+                    date: "2024-01-12"
+                },
+                {
+                    user: "美食探索者",
+                    avatar: "🔍",
+                    rating: "⭐⭐⭐⭐",
+                    content: "制作过程有点复杂，但是味道很好。面团要揉得光滑，馅料要搅拌均匀。",
+                    date: "2024-01-05"
+                }
+            ],
+            "俄式薄饼": [
+                {
+                    user: "早餐达人",
+                    avatar: "🌅",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "俄式薄饼很软很香，配果酱吃很棒！制作简单，适合早餐。",
+                    date: "2024-01-14"
+                },
+                {
+                    user: "面食爱好者",
+                    avatar: "🍜",
+                    rating: "⭐⭐⭐⭐",
+                    content: "薄饼很薄很软，口感很好。可以配各种馅料，很灵活。",
+                    date: "2024-01-07"
+                }
+            ],
+            "莫斯科烤鸭": [
+                {
+                    user: "高级料理爱好者",
+                    avatar: "🦆",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "莫斯科烤鸭真的很棒！外酥内嫩，香味浓郁。制作过程虽然复杂，但是结果很值得。",
+                    date: "2024-01-13"
+                },
+                {
+                    user: "俄罗斯美食迷",
+                    avatar: "🍽️",
+                    rating: "⭐⭐⭐⭐",
+                    content: "正宗的俄罗斯宫廷料理！鸭肉很嫩，配菜也很丰富。",
+                    date: "2024-01-06"
+                }
+            ],
+            "鱼子酱": [
+                {
+                    user: "奢华美食爱好者",
+                    avatar: "💎",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "鱼子酱真的很珍贵！口感鲜美，营养丰富。配薄饼和酸奶油吃很棒。",
+                    date: "2024-01-11"
+                },
+                {
+                    user: "俄罗斯文化迷",
+                    avatar: "🇷🇺",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "正宗的俄罗斯贵族美食！虽然价格昂贵，但是味道确实很棒。",
+                    date: "2024-01-09"
+                }
+            ]
+        };
+
+        // 从URL参数获取美食信息
+        function getDishFromURL() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return {
+                title: urlParams.get('title') || '红菜汤',
+                original: urlParams.get('original') || 'Борщ',
+                rating: urlParams.get('rating') || '4.8',
+                time: urlParams.get('time') || '45分钟',
+                img: urlParams.get('img') || 'https://images.unsplash.com/photo-1597314875171-9ff9ef1cfe4b?q=80&w=1200&auto=format&fit=crop'
+            };
+        }
+
+        // 美食数据
+        const dishDetails = {
+            "红菜汤": {
+                intro: "红菜汤是俄罗斯最著名的传统汤品，以红菜头为主要原料，配以牛肉、土豆等食材。这道汤品营养丰富，口感浓郁，是俄罗斯家庭餐桌上的常客。",
+                ingredients: [
+                    { name: "红菜头", description: "主要原料，提供独特颜色" },
+                    { name: "牛肉", description: "增加汤品的鲜味" },
+                    { name: "土豆", description: "增加汤品的饱腹感" },
+                    { name: "洋葱", description: "提升汤品的香味" },
+                    { name: "胡萝卜", description: "增加甜味和营养" },
+                    { name: "番茄", description: "增加酸味和颜色" }
+                ],
+                steps: [
+                    { title: "准备食材", description: "将红菜头、牛肉、土豆等食材洗净切块备用。" },
+                    { title: "炖煮牛肉", description: "将牛肉放入锅中，加入清水，大火煮开后转小火炖煮1小时。" },
+                    { title: "处理红菜头", description: "将红菜头切丝，用盐腌制30分钟，去除多余水分。" },
+                    { title: "炒制蔬菜", description: "热锅下油，炒制洋葱、胡萝卜，加入红菜头丝炒制。" },
+                    { title: "合并炖煮", description: "将炒制的蔬菜加入牛肉汤中，继续炖煮30分钟。" },
+                    { title: "调味装盘", description: "加入盐、胡椒调味，撒上香菜即可享用。" }
+                ],
+                tips: "制作红菜汤时，红菜头要先用盐腌制，这样可以去除涩味。炖煮时间要足够，让各种食材的味道充分融合。最后可以加入一勺酸奶油，增加汤品的层次感。",
+                difficulty: "中等",
+                relatedDishes: [
+                    { name: "俄式饺子", original: "Пельмени" },
+                    { name: "俄式薄饼", original: "Блины" },
+                    { name: "牛肉汤", original: "Бульон" }
+                ]
+            }
+        };
+
+        // 渲染美食详情
+        function renderDishDetail() {
+            const dishInfo = getDishFromURL();
+            const dishData = dishDetails[dishInfo.title] || dishDetails['红菜汤'];
+
+            // 更新页面标题和基本信息
+            document.getElementById('dish-title').textContent = dishInfo.title;
+            document.getElementById('dish-original').textContent = dishInfo.original;
+            document.getElementById('dish-image').src = dishInfo.img;
+            document.getElementById('dish-image').alt = dishInfo.title;
+            document.getElementById('dish-intro').textContent = dishData.intro;
+            document.getElementById('cooking-time').textContent = dishInfo.time;
+            document.getElementById('difficulty').textContent = dishData.difficulty;
+            document.getElementById('rating-number').textContent = dishInfo.rating;
+            document.getElementById('cooking-tips').textContent = dishData.tips;
+
+            // 渲染评分星星
+            const ratingStars = document.getElementById('rating-stars');
+            const rating = parseFloat(dishInfo.rating);
+            ratingStars.textContent = '★'.repeat(Math.floor(rating));
+
+            // 渲染食材
+            const ingredientsContainer = document.getElementById('ingredients');
+            ingredientsContainer.innerHTML = '';
+            dishData.ingredients.forEach(ingredient => {
+                const ingredientElement = document.createElement('div');
+                ingredientElement.className = 'ingredient';
+                ingredientElement.innerHTML = `
+                    <h3>${ingredient.name}</h3>
+                    <p>${ingredient.description}</p>
+                `;
+                ingredientsContainer.appendChild(ingredientElement);
+            });
+
+            // 渲染制作步骤
+            const stepsContainer = document.getElementById('cooking-steps');
+            stepsContainer.innerHTML = '';
+            dishData.steps.forEach((step, index) => {
+                const stepElement = document.createElement('div');
+                stepElement.className = 'step';
+                stepElement.innerHTML = `
+                    <div class="step-number">${index + 1}</div>
+                    <div class="step-content">
+                        <h3>${step.title}</h3>
+                        <p>${step.description}</p>
+                    </div>
+                `;
+                stepsContainer.appendChild(stepElement);
+            });
+
+            // 渲染相关美食
+            const relatedContainer = document.getElementById('related-dishes');
+            relatedContainer.innerHTML = '';
+            dishData.relatedDishes.forEach(dish => {
+                const dishElement = document.createElement('div');
+                dishElement.className = 'related-dish';
+                dishElement.innerHTML = `
+                    <h4>${dish.name}</h4>
+                    <p>${dish.original}</p>
+                `;
+                relatedContainer.appendChild(dishElement);
+            });
+
+            // 渲染评论
+            const commentsContainer = document.getElementById('comments-section');
+            commentsContainer.innerHTML = '';
+            const dishComments = dishCommentsData[dishInfo.title] || [];
+            dishComments.forEach(comment => {
+                const commentElement = document.createElement('div');
+                commentElement.className = 'comment';
+                commentElement.innerHTML = `
+                    <div class="comment-header">
+                        <div class="comment-avatar">${comment.avatar}</div>
+                        <div class="comment-user">${comment.user}</div>
+                        <div class="comment-rating">${comment.rating}</div>
+                    </div>
+                    <div class="comment-content">${comment.content}</div>
+                    <div class="comment-date">${comment.date}</div>
+                `;
+                commentsContainer.appendChild(commentElement);
+            });
+        }
+
+        // 主题切换
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+
+        // 语言切换
+        function toggleLanguage() {
+            console.log('语言切换功能');
+        }
+
+        // Chatbot 功能（与城市页一致的悬浮窗）
+        let bubbleInterval;
+        const bubbleMessages = [
+            '您知道红菜汤是俄罗斯的国汤吗？',
+            '俄式饺子比中国饺子更大更厚实！',
+            '俄式薄饼可以配鱼子酱！',
+            '俄罗斯的蜂蜜蛋糕很受欢迎！',
+            '西伯利亚的鱼汤特别鲜美！',
+            '乌拉尔地区的野味很有特色！',
+            '俄式烤肉配伏特加最棒！',
+            '俄罗斯的鱼子酱世界闻名！'
+        ];
+
+        function toggleChatbot() {
+            const chatbotWindow = document.getElementById('chatbotWindow');
+            chatbotWindow.classList.toggle('show');
+        }
+
+        function closeChatbot() {
+            const chatbotWindow = document.getElementById('chatbotWindow');
+            chatbotWindow.classList.remove('show');
+        }
+
+        function showRandomBubble() {
+            const randomMessage = bubbleMessages[Math.floor(Math.random() * bubbleMessages.length)];
+            const bubbleText = document.getElementById('bubbleText');
+            const bubble = document.getElementById('chatbotBubble');
+            if (!bubbleText || !bubble) return;
+            bubbleText.textContent = randomMessage;
+            bubble.classList.remove('hide');
+            bubble.classList.add('show');
+            setTimeout(() => { bubble.classList.remove('show'); bubble.classList.add('hide'); }, 3500);
+        }
+
+        function addMessage(content, sender) {
+            const messagesContainer = document.getElementById('chatbotMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            messageDiv.innerHTML = `<div class="message-content">${content}</div>`;
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatbotInput');
+            const message = input.value.trim();
+            if (!message) return;
+            addMessage(message, 'user');
+            input.value = '';
+            setTimeout(() => {
+                const responses = [
+                    '这是一个很有趣的问题！让我为您详细介绍...',
+                    '关于这个问题，我可以为您提供一些信息...',
+                    '您提到的这个方面确实很有特色！',
+                    '这是一个很好的问题，让我来回答您...',
+                    '关于俄罗斯美食，这确实是一个重要的话题...'
+                ];
+                const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                addMessage(randomResponse, 'bot');
+            }, 800);
+        }
+
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            renderDishDetail();
+            
+            // 应用保存的主题
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme) { document.body.setAttribute('data-theme', savedTheme); }
+
+            // 绑定 Chatbot 事件
+            const toggleBtn = document.getElementById('chatbotToggle');
+            const closeBtn = document.getElementById('chatbotClose');
+            const sendBtn = document.getElementById('chatbotSend');
+            const inputEl = document.getElementById('chatbotInput');
+            if (toggleBtn) toggleBtn.addEventListener('click', toggleChatbot);
+            if (closeBtn) closeBtn.addEventListener('click', closeChatbot);
+            if (sendBtn) sendBtn.addEventListener('click', sendMessage);
+            if (inputEl) inputEl.addEventListener('keypress', function(e){ if(e.key==='Enter'){ sendMessage(); }});
+
+            // 启动气泡消息
+            bubbleInterval = setInterval(showRandomBubble, 10000);
+            setTimeout(showRandomBubble, 2000);
+        });
+    </script>
+</body>
+</html>

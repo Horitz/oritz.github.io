@@ -1,0 +1,1764 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>城市详情 - 俄罗斯美食</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --brand: #2563eb;
+            --accent: #f59e0b;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --border: #334155;
+            --brand: #3b82f6;
+            --accent: #f59e0b;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--brand);
+        }
+
+        .nav-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: var(--brand);
+            color: white;
+            border-color: var(--brand);
+        }
+
+        .hero {
+            padding: 60px 0;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--brand), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .city-image {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            border-radius: 16px;
+            margin: 40px 0;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 40px;
+            margin: 60px 0;
+        }
+
+        .main-content {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--brand);
+        }
+
+        .section p {
+            color: var(--muted);
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        .attractions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .attraction {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .attraction h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .attraction p {
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .info-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .info-card h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--brand);
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .info-value {
+            color: var(--muted);
+        }
+
+        .dishes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .dish-item {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .dish-item:hover {
+            background: var(--brand);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .dish-item h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .dish-item p {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        /* 评论样式 */
+        .comments-section {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .comment {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .comment:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .comment-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .comment-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--brand);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-right: 12px;
+        }
+
+        .comment-user {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+
+        .comment-rating {
+            margin-left: auto;
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .comment-content {
+            color: var(--muted);
+            line-height: 1.5;
+            font-size: 0.9rem;
+        }
+
+        .comment-date {
+            color: var(--muted);
+            font-size: 0.8rem;
+            margin-top: 8px;
+            opacity: 0.7;
+        }
+
+        /* 历史时间线样式 */
+        .history-timeline {
+            margin-top: 20px;
+        }
+
+        .timeline-item {
+            display: flex;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            border-left: 4px solid #007bff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .timeline-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .timeline-year {
+            font-weight: bold;
+            color: #007bff;
+            min-width: 80px;
+            margin-right: 15px;
+            font-size: 14px;
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-event {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+
+        .timeline-description {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* 有趣史实样式 */
+        .fun-facts {
+            margin-top: 20px;
+        }
+
+        .fact-item {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            border: 1px solid #ffc107;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(255, 193, 7, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .fact-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+        }
+
+        .fact-title {
+            font-weight: bold;
+            color: #856404;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .fact-content {
+            color: #6c757d;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .back-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background: var(--brand);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 16px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.3);
+            transition: all 0.3s ease;
+            z-index: 50;
+        }
+
+        .back-btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(37, 99, 235, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .city-image {
+                height: 250px;
+            }
+            
+            .attractions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Chatbot Styles */
+        .chatbot-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .chatbot-toggle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--brand);
+            color: white;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .chatbot-toggle:hover {
+            background: #1d4ed8;
+            transform: scale(1.1);
+        }
+
+        .chatbot-window {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            width: 350px;
+            height: 500px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chatbot-window.show {
+            display: flex;
+        }
+
+        .chatbot-header {
+            background: var(--brand);
+            color: white;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chatbot-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .chatbot-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+
+        .bot-message {
+            align-self: flex-start;
+        }
+
+        .user-message {
+            align-self: flex-end;
+        }
+
+        .message-content {
+            background: var(--bg);
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .user-message .message-content {
+            background: var(--brand);
+            color: white;
+        }
+
+        .chatbot-input {
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+        }
+
+        .chatbot-input input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+
+        .chatbot-input input:focus {
+            outline: none;
+            border-color: var(--brand);
+        }
+
+        .chatbot-input button {
+            padding: 8px 16px;
+            background: var(--brand);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.3s ease;
+        }
+
+        .chatbot-input button:hover {
+            background: #1d4ed8;
+        }
+
+        .chatbot-bubble {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            background: var(--brand);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 20px;
+            max-width: 250px;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .chatbot-bubble.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .chatbot-bubble.hide {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        @media (max-width: 768px) {
+            .chatbot-window {
+                width: 300px;
+                height: 400px;
+            }
+            
+            .chatbot-container {
+                bottom: 10px;
+                right: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <div class="logo">🏙️ 俄罗斯城市</div>
+                <div class="nav-controls">
+                    <button class="btn" id="lang-toggle">中/EN/РУ</button>
+                    <button class="btn" id="theme-toggle">🌙</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <section class="hero">
+                <h1 id="city-title">城市名称</h1>
+                <p id="city-description">探索这座城市的独特魅力</p>
+                <img id="city-image" class="city-image" src="" alt="城市图片">
+            </section>
+
+            <div class="content">
+                <div class="main-content">
+                    <div class="section">
+                        <h2>🏛️ 城市介绍</h2>
+                        <p id="city-intro">这座城市拥有丰富的历史文化和独特的地理位置...</p>
+                    </div>
+
+                    <div class="section">
+                        <h2>🎯 著名景点</h2>
+                        <div class="attractions" id="attractions">
+                            <!-- 景点将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h2>🍽️ 美食文化</h2>
+                        <p id="food-culture">这座城市的美食融合了传统与现代，体现了独特的地方特色...</p>
+                    </div>
+
+                    <div class="section">
+                        <h2>📚 历史发展</h2>
+                        <div class="history-timeline" id="history-timeline">
+                            <!-- 历史时间线将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h2>🎯 有趣史实</h2>
+                        <div class="fun-facts" id="fun-facts">
+                            <!-- 有趣史实将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar">
+                    <div class="info-card">
+                        <h3>📍 基本信息</h3>
+                        <div class="info-item">
+                            <span class="info-label">地区</span>
+                            <span class="info-value" id="city-region">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">特色美食</span>
+                            <span class="info-value" id="dish-count">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">推荐指数</span>
+                            <span class="info-value">⭐⭐⭐⭐⭐</span>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <h3>🍲 推荐美食</h3>
+                        <div class="dishes-grid" id="recommended-dishes">
+                            <!-- 推荐美食将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <h3>💬 用户评论</h3>
+                        <div class="comments-section" id="comments-section">
+                            <!-- 评论将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <button class="back-btn" onclick="history.back()">← 返回首页</button>
+
+    <!-- Chatbot -->
+    <div class="chatbot-container">
+        <button class="chatbot-toggle" id="chatbotToggle">🤖🍽️</button>
+        <div class="chatbot-window" id="chatbotWindow">
+            <div class="chatbot-header">
+                <h3>美食助手</h3>
+                <button class="chatbot-close" id="chatbotClose">×</button>
+            </div>
+            <div class="chatbot-messages" id="chatbotMessages">
+                <div class="message bot-message">
+                    <div class="message-content">
+                        您好！我是俄罗斯美食助手，可以为您介绍各种俄罗斯美食、城市和景点信息！
+                    </div>
+                </div>
+            </div>
+            <div class="chatbot-input">
+                <input type="text" id="chatbotInput" placeholder="输入您的问题...">
+                <button id="chatbotSend">发送</button>
+            </div>
+        </div>
+        <div class="chatbot-bubble" id="chatbotBubble">
+            <div class="bubble-content">
+                <div class="bubble-text" id="bubbleText">正在加载美食知识...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 评论数据
+        const commentsData = {
+            "莫斯科": [
+                {
+                    user: "张小明",
+                    avatar: "张",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "莫斯科真的太美了！红场和克里姆林宫的建筑让人震撼，特别是夜晚的灯光效果。红菜汤和俄式饺子都很好吃，强烈推荐！",
+                    date: "2024-01-15"
+                },
+                {
+                    user: "李娜",
+                    avatar: "李",
+                    rating: "⭐⭐⭐⭐",
+                    content: "作为历史爱好者，莫斯科给了我太多惊喜。圣瓦西里大教堂的色彩斑斓，克里姆林宫的庄严，每一处都诉说着历史的故事。",
+                    date: "2024-01-10"
+                },
+                {
+                    user: "王强",
+                    avatar: "王",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "莫斯科的冬天虽然冷，但是雪景太美了！在红场滑冰，品尝热腾腾的红菜汤，体验真正的俄罗斯风情。",
+                    date: "2024-01-08"
+                },
+                {
+                    user: "陈美丽",
+                    avatar: "陈",
+                    rating: "⭐⭐⭐⭐",
+                    content: "莫斯科的地铁站就是艺术品！每个站台都有独特的装饰，坐地铁就像在参观博物馆。美食方面，鱼子酱配薄饼真的很棒！",
+                    date: "2024-01-05"
+                }
+            ],
+            "圣彼得堡": [
+                {
+                    user: "刘德华",
+                    avatar: "刘",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "圣彼得堡被称为'北方威尼斯'名不虚传！涅瓦河畔的风景如画，冬宫的艺术珍品让人目不暇接。这里的文化氛围太浓厚了。",
+                    date: "2024-01-12"
+                },
+                {
+                    user: "赵敏",
+                    avatar: "赵",
+                    rating: "⭐⭐⭐⭐",
+                    content: "夏宫的花园太美了！喷泉和雕塑的完美结合，就像走进了童话世界。圣彼得堡的鱼汤和沙拉都很清爽，适合夏天品尝。",
+                    date: "2024-01-09"
+                },
+                {
+                    user: "孙志强",
+                    avatar: "孙",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "白夜节期间的圣彼得堡太神奇了！晚上11点天还是亮的，在涅瓦河畔散步，感受这座城市的浪漫。俄式蛋糕也很不错！",
+                    date: "2024-01-07"
+                }
+            ],
+            "喀山": [
+                {
+                    user: "马丽",
+                    avatar: "马",
+                    rating: "⭐⭐⭐⭐",
+                    content: "喀山是东西方文化的完美融合！清真寺和东正教堂和谐共存，体现了俄罗斯的多元文化。这里的鞑靼美食很有特色。",
+                    date: "2024-01-11"
+                },
+                {
+                    user: "周杰",
+                    avatar: "周",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "喀山克里姆林宫的建筑风格独特，既有伊斯兰元素又有俄罗斯传统。喀山大学的学术氛围很浓厚，值得一游！",
+                    date: "2024-01-06"
+                }
+            ],
+            "索契": [
+                {
+                    user: "吴晓红",
+                    avatar: "吴",
+                    rating: "⭐⭐⭐⭐",
+                    content: "索契的黑海海岸线太美了！既有山景又有海景，是度假的绝佳选择。这里的海鲜很新鲜，特别是黑海的鱼类。",
+                    date: "2024-01-13"
+                },
+                {
+                    user: "郑大伟",
+                    avatar: "郑",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "索契的奥林匹克公园很壮观！2014年冬奥会的场馆保存完好，可以感受到体育的激情。高加索山脉的风景也很震撼。",
+                    date: "2024-01-04"
+                }
+            ],
+            "叶卡捷琳堡": [
+                {
+                    user: "何小芳",
+                    avatar: "何",
+                    rating: "⭐⭐⭐⭐",
+                    content: "叶卡捷琳堡是乌拉尔地区的明珠！这里的工业历史很丰富，乌拉尔山脉的风景也很壮观。当地的美食很有特色。",
+                    date: "2024-01-14"
+                }
+            ],
+            "新西伯利亚": [
+                {
+                    user: "王凯",
+                    avatar: "王",
+                    rating: "⭐⭐⭐⭐",
+                    content: "科学城很有意思，展馆互动性很强。冬天虽然冷，但西伯利亚鱼汤真的很暖胃！",
+                    date: "2024-01-10"
+                },
+                {
+                    user: "张婷",
+                    avatar: "张",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "城市年轻有活力，歌剧院外观很震撼。推荐尝试鲑鱼料理。",
+                    date: "2024-01-08"
+                }
+            ],
+            "符拉迪沃斯托克": [
+                {
+                    user: "刘洋",
+                    avatar: "刘",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "海鲜太新鲜了！帝王蟹名不虚传。金角湾夜景非常美。",
+                    date: "2024-01-09"
+                },
+                {
+                    user: "陈晨",
+                    avatar: "陈",
+                    rating: "⭐⭐⭐⭐",
+                    content: "海参崴要塞值得一看，远东鱼汤味道清淡鲜美。",
+                    date: "2024-01-06"
+                }
+            ],
+            "下诺夫哥罗德": [
+                {
+                    user: "赵雷",
+                    avatar: "赵",
+                    rating: "⭐⭐⭐⭐",
+                    content: "从楚卡洛夫阶梯俯瞰两河交汇太震撼了！腌鲱鱼配土豆很下饭。",
+                    date: "2024-01-07"
+                }
+            ],
+            "萨马拉": [
+                {
+                    user: "高圆",
+                    avatar: "高",
+                    rating: "⭐⭐⭐⭐",
+                    content: "伏尔加河堤岸非常适合散步，日古里啤酒和黑鲈鱼料理很搭。",
+                    date: "2024-01-05"
+                }
+            ],
+            "顿河畔罗斯托夫": [
+                {
+                    user: "林峰",
+                    avatar: "林",
+                    rating: "⭐⭐⭐⭐",
+                    content: "南俄风情很浓，顿河鱼汤味道鲜美，高加索烤肉分量足。",
+                    date: "2024-01-03"
+                }
+            ],
+            "克拉斯诺亚尔斯克": [
+                {
+                    user: "李强",
+                    avatar: "李",
+                    rating: "⭐⭐⭐⭐",
+                    content: "斯托尔比徒步体验很棒！蘑菇奶油汤和蜂蜜浆果值得试试。",
+                    date: "2024-01-02"
+                }
+            ],
+            "伊尔库茨克": [
+                {
+                    user: "周宁",
+                    avatar: "周",
+                    rating: "⭐⭐⭐⭐⭐",
+                    content: "贝加尔湖太美了，欧姆里熏鱼非常正！130街区的餐馆很多。",
+                    date: "2024-01-01"
+                }
+            ]
+        };
+
+        // 城市数据
+        const cityDetails = {
+            "莫斯科": {
+                intro: "莫斯科是俄罗斯的首都，拥有800多年的历史。这座城市见证了俄罗斯帝国的兴衰，是政治、经济、文化的中心。红场、克里姆林宫等历史建筑见证了无数重要时刻。",
+                attractions: [
+                    { name: "红场", description: "世界文化遗产，俄罗斯的象征" },
+                    { name: "克里姆林宫", description: "俄罗斯总统府所在地" },
+                    { name: "圣瓦西里大教堂", description: "莫斯科最著名的地标建筑" },
+                    { name: "特列季亚科夫画廊", description: "世界著名的艺术博物馆" }
+                ],
+                foodCulture: "莫斯科美食融合了传统俄罗斯菜和现代国际料理。从传统的红菜汤到精致的法式料理，体现了这座国际大都市的多元文化特色。",
+                recommendedDishes: [
+                    { name: "红菜汤", original: "Борщ" },
+                    { name: "俄式饺子", original: "Пельмени" },
+                    { name: "莫斯科烤鸭", original: "Московская утка" },
+                    { name: "鱼子酱", original: "Икра" }
+                ],
+                history: {
+                    timeline: [
+                        { year: "1147年", event: "莫斯科建立", description: "尤里·多尔戈鲁基大公在莫斯科河畔建立了一座小城堡，这是莫斯科的起源。" },
+                        { year: "1326年", event: "成为大公国首都", description: "伊凡一世将莫斯科定为弗拉基米尔-苏兹达尔大公国的首都。" },
+                        { year: "1547年", event: "伊凡雷帝加冕", description: "伊凡四世成为第一位俄罗斯沙皇，莫斯科成为沙皇俄国的首都。" },
+                        { year: "1712年", event: "首都迁至圣彼得堡", description: "彼得大帝将首都迁至圣彼得堡，但莫斯科仍保持重要地位。" },
+                        { year: "1918年", event: "重新成为首都", description: "苏维埃政府将首都迁回莫斯科，一直延续至今。" }
+                    ],
+                    funFacts: [
+                        { title: "七座山丘", content: "莫斯科建在七座山丘上，被称为'七山之城'，与罗马齐名。" },
+                        { title: "地下宫殿", content: "莫斯科地铁被誉为'地下宫殿'，每个车站都有独特的建筑风格和艺术品装饰。" },
+                        { title: "钟王", content: "克里姆林宫内的'钟王'重达200吨，是世界上最大的钟，但从未被敲响过。" },
+                        { title: "红场名称", content: "红场在俄语中意为'美丽的广场'，与红色无关，而是因为广场的美丽而得名。" }
+                    ]
+                }
+            },
+            "圣彼得堡": {
+                intro: "圣彼得堡被誉为'北方威尼斯'，是俄罗斯的文化之都。这座城市由彼得大帝建立，融合了欧洲建筑风格，涅瓦河穿城而过，形成了独特的水城风貌。",
+                attractions: [
+                    { name: "冬宫", description: "世界四大博物馆之一" },
+                    { name: "涅瓦大街", description: "圣彼得堡的主要街道" },
+                    { name: "彼得保罗要塞", description: "城市的发源地" },
+                    { name: "夏宫", description: "彼得大帝的夏宫" }
+                ],
+                foodCulture: "圣彼得堡美食深受欧洲影响，精致而优雅。从宫廷料理到平民美食，体现了这座文化之都的艺术气息。",
+                recommendedDishes: [
+                    { name: "俄式薄饼", original: "Блины" },
+                    { name: "鱼汤", original: "Уха" },
+                    { name: "圣彼得堡沙拉", original: "Салат Петербург" },
+                    { name: "俄式蛋糕", original: "Торт" }
+                ],
+                history: {
+                    timeline: [
+                        { year: "1703年", event: "城市建立", description: "彼得大帝在涅瓦河三角洲建立圣彼得堡，作为俄罗斯通往欧洲的窗口。" },
+                        { year: "1712年", event: "成为首都", description: "圣彼得堡成为俄罗斯帝国的首都，取代了莫斯科的地位。" },
+                        { year: "1725年", event: "彼得大帝逝世", description: "彼得大帝在圣彼得堡逝世，但城市继续发展，成为俄罗斯的文化中心。" },
+                        { year: "1914年", event: "改名彼得格勒", description: "第一次世界大战期间，城市改名为彼得格勒，去除德语色彩。" },
+                        { year: "1924年", event: "改名列宁格勒", description: "列宁逝世后，城市改名为列宁格勒，以纪念这位革命领袖。" },
+                        { year: "1991年", event: "恢复原名", description: "苏联解体后，城市恢复原名圣彼得堡。" }
+                    ],
+                    funFacts: [
+                        { title: "白夜", content: "圣彼得堡位于北纬60度，夏季有著名的'白夜'现象，夜晚天空不会完全黑暗。" },
+                        { title: "300座桥", content: "圣彼得堡有300多座桥梁，被称为'北方威尼斯'，是世界上最北的大城市。" },
+                        { title: "涅瓦河", content: "涅瓦河是圣彼得堡的母亲河，每年春季解冻时，冰块会撞击桥梁，形成壮观景象。" },
+                        { title: "文化之都", content: "圣彼得堡是俄罗斯文学、音乐、艺术的中心，普希金、陀思妥耶夫斯基等文豪都曾在此生活。" }
+                    ]
+                }
+            },
+            "喀山": {
+                intro: "喀山是鞑靼斯坦共和国的首府，拥有1000多年的历史。这座城市是俄罗斯的穆斯林文化中心，伊斯兰教与东正教和谐共存，形成了独特的多元文化。",
+                attractions: [
+                    { name: "喀山克里姆林宫", description: "联合国世界文化遗产" },
+                    { name: "库尔谢里夫清真寺", description: "欧洲最大的清真寺之一" },
+                    { name: "鲍曼大街", description: "喀山的主要商业街" },
+                    { name: "鞑靼斯坦国家博物馆", description: "展示鞑靼文化" }
+                ],
+                foodCulture: "喀山美食融合了鞑靼传统和俄罗斯风味，以羊肉、马肉为特色，香料丰富，口味独特。",
+                recommendedDishes: [
+                    { name: "鞑靼烤肉", original: "Шашлык" },
+                    { name: "马肉香肠", original: "Колбаса" },
+                    { name: "喀山饺子", original: "Пельмени" },
+                    { name: "蜂蜜蛋糕", original: "Медовик" }
+                ],
+                history: {
+                    timeline: [
+                        { year: "1005年", event: "城市建立", description: "喀山由伏尔加保加利亚人建立，是伏尔加河流域的重要贸易中心。" },
+                        { year: "1438年", event: "喀山汗国建立", description: "鞑靼人建立喀山汗国，成为独立的国家。" },
+                        { year: "1552年", event: "被俄罗斯征服", description: "伊凡雷帝征服喀山，将其纳入俄罗斯版图。" },
+                        { year: "1708年", event: "成为省府", description: "喀山成为喀山省的首府，是俄罗斯重要的行政中心。" },
+                        { year: "1990年", event: "鞑靼斯坦共和国", description: "苏联解体后，鞑靼斯坦成为俄罗斯联邦内的共和国。" }
+                    ],
+                    funFacts: [
+                        { title: "第三首都", content: "喀山被称为俄罗斯的'第三首都'，仅次于莫斯科和圣彼得堡。" },
+                        { title: "多元文化", content: "喀山是俄罗斯唯一一个伊斯兰教和东正教和谐共存的大城市。" },
+                        { title: "大学城", content: "喀山大学是俄罗斯最古老的大学之一，列宁曾在此学习。" },
+                        { title: "体育之都", content: "喀山举办了2013年世界大学生运动会和2018年世界杯足球赛。" }
+                    ]
+                }
+            },
+            "叶卡捷琳堡": {
+                intro: "叶卡捷琳堡是乌拉尔地区的中心城市，以矿业和工业闻名。这座城市见证了俄罗斯工业化的历史，也是连接欧亚的重要枢纽。",
+                attractions: [
+                    { name: "叶卡捷琳堡历史博物馆", description: "展示乌拉尔历史" },
+                    { name: "欧亚分界线", description: "欧洲与亚洲的分界线" },
+                    { name: "乌拉尔大学", description: "俄罗斯著名学府" },
+                    { name: "工业博物馆", description: "展示矿业历史" }
+                ],
+                foodCulture: "叶卡捷琳堡美食体现了乌拉尔地区的特色，以野味和山珍为主，口味浓郁，营养丰富。",
+                recommendedDishes: [
+                    { name: "乌拉尔鱼汤", original: "Уральская уха" },
+                    { name: "野味烤肉", original: "Дичь" },
+                    { name: "乌拉尔饺子", original: "Пельмени" },
+                    { name: "山珍炖菜", original: "Рагу" }
+                ],
+                history: {
+                    timeline: [
+                        { year: "1723年", event: "城市建立", description: "彼得大帝下令在乌拉尔山脉建立叶卡捷琳堡，以开采丰富的矿产资源。" },
+                        { year: "1735年", event: "工业发展", description: "城市成为俄罗斯重要的冶金和矿业中心，为帝国提供大量金属。" },
+                        { year: "1918年", event: "沙皇家族遇害", description: "末代沙皇尼古拉二世及其家人在叶卡捷琳堡被处决，标志着罗曼诺夫王朝的终结。" },
+                        { year: "1924年", event: "改名斯维尔德洛夫斯克", description: "城市改名为斯维尔德洛夫斯克，以纪念革命家斯维尔德洛夫。" },
+                        { year: "1991年", event: "恢复原名", description: "苏联解体后，城市恢复原名叶卡捷琳堡。" }
+                    ],
+                    funFacts: [
+                        { title: "欧亚分界线", content: "叶卡捷琳堡位于欧亚分界线上，是连接欧洲和亚洲的重要枢纽城市。" },
+                        { title: "工业重镇", content: "叶卡捷琳堡是俄罗斯重要的工业中心，以冶金、机械制造和矿业闻名。" },
+                        { title: "历史转折点", content: "1918年，末代沙皇尼古拉二世在叶卡捷琳堡被处决，标志着俄罗斯帝国的终结。" },
+                        { title: "乌拉尔宝石", content: "叶卡捷琳堡附近出产珍贵的乌拉尔宝石，包括祖母绿、紫水晶等。" }
+                    ]
+                }
+            },
+            "新西伯利亚": {
+                intro: "新西伯利亚是西伯利亚地区最大的城市，是俄罗斯的科技中心。这座城市年轻而充满活力，是西伯利亚大铁路的重要枢纽。",
+                attractions: [
+                    { name: "新西伯利亚歌剧院", description: "世界著名的歌剧院" },
+                    { name: "西伯利亚大铁路", description: "连接欧亚的铁路干线" },
+                    { name: "科学城", description: "俄罗斯的硅谷" },
+                    { name: "鄂毕河", description: "西伯利亚的母亲河" }
+                ],
+                foodCulture: "新西伯利亚美食融合了西伯利亚传统和现代元素，以鱼类和野味为特色，体现了西伯利亚的野性之美。",
+                recommendedDishes: [
+                    { name: "西伯利亚鱼汤", original: "Сибирская уха" },
+                    { name: "鲑鱼料理", original: "Лосось" },
+                    { name: "西伯利亚饺子", original: "Пельмени" },
+                    { name: "野莓果酱", original: "Варенье" }
+                ],
+                history: {
+                    timeline: [
+                        { year: "1893年", event: "城市建立", description: "新西伯利亚因西伯利亚大铁路的建设而建立，最初是一个小村庄。" },
+                        { year: "1903年", event: "获得城市地位", description: "新西伯利亚正式获得城市地位，成为西伯利亚地区的重要交通枢纽。" },
+                        { year: "1957年", event: "科学城建立", description: "苏联在新西伯利亚建立科学城，成为俄罗斯重要的科研中心。" },
+                        { year: "1991年", event: "苏联解体", description: "苏联解体后，新西伯利亚成为俄罗斯联邦的重要城市。" },
+                        { year: "2000年", event: "现代化发展", description: "新西伯利亚开始现代化发展，成为俄罗斯的科技中心。" }
+                    ],
+                    funFacts: [
+                        { title: "最年轻的大城市", content: "新西伯利亚是俄罗斯最年轻的大城市之一，只有100多年的历史。" },
+                        { title: "科学城", content: "新西伯利亚科学城是俄罗斯重要的科研中心，有'西伯利亚硅谷'之称。" },
+                        { title: "铁路枢纽", content: "新西伯利亚是西伯利亚大铁路的重要枢纽，连接欧洲和亚洲。" },
+                        { title: "鄂毕河", content: "鄂毕河是西伯利亚的重要河流，新西伯利亚就建在鄂毕河畔。" }
+                    ]
+                }
+            },
+            "符拉迪沃斯托克": {
+                intro: "符拉迪沃斯托克（海参崴）是俄罗斯远东地区的重要港口城市，面向太平洋。这座城市融合了俄罗斯和亚洲文化，是连接东西方的重要桥梁。",
+                attractions: [
+                    { name: "金角湾", description: "符拉迪沃斯托克的天然良港" },
+                    { name: "俄罗斯岛", description: "2012年APEC峰会举办地" },
+                    { name: "海参崴要塞", description: "历史军事要塞" },
+                    { name: "太平洋舰队博物馆", description: "展示海军历史" }
+                ],
+                foodCulture: "符拉迪沃斯托克美食深受亚洲影响，以海鲜为特色，融合了俄罗斯和亚洲的烹饪技法。",
+                recommendedDishes: [
+                    { name: "帝王蟹", original: "Камчатский краб" },
+                    { name: "海参", original: "Морской огурец" },
+                    { name: "远东鱼汤", original: "Дальневосточная уха" },
+                    { name: "海胆", original: "Морской ёж" }
+                ],
+                history: {
+                    timeline: [
+                        { year: "1860年", event: "城市建立", description: "符拉迪沃斯托克由俄罗斯建立，作为远东地区的重要军事港口。" },
+                        { year: "1871年", event: "成为军港", description: "符拉迪沃斯托克成为俄罗斯太平洋舰队的主要基地。" },
+                        { year: "1891年", event: "西伯利亚大铁路", description: "西伯利亚大铁路延伸至符拉迪沃斯托克，连接了俄罗斯的欧洲和亚洲部分。" },
+                        { year: "1918年", event: "外国干涉", description: "第一次世界大战期间，符拉迪沃斯托克被外国军队占领。" },
+                        { year: "1922年", event: "苏联控制", description: "苏联重新控制符拉迪沃斯托克，成为重要的军事和商业港口。" }
+                    ],
+                    funFacts: [
+                        { title: "远东门户", content: "符拉迪沃斯托克是俄罗斯通往太平洋的门户，被称为'远东的圣彼得堡'。" },
+                        { title: "金角湾", content: "符拉迪沃斯托克的金角湾是天然良港，形状酷似旧金山的金门湾。" },
+                        { title: "亚洲文化", content: "符拉迪沃斯托克深受亚洲文化影响，是俄罗斯最'亚洲化'的城市之一。" },
+                        { title: "太平洋舰队", content: "符拉迪沃斯托克是俄罗斯太平洋舰队的总部所在地。" }
+                    ]
+                }
+            },
+            "索契": {
+                intro: "索契是俄罗斯著名的度假胜地，位于黑海沿岸。这座城市气候温和，是俄罗斯的'夏都'，也是2014年冬奥会的举办地。",
+                attractions: [
+                    { name: "黑海海滩", description: "俄罗斯著名的海滩度假地" },
+                    { name: "索契植物园", description: "亚热带植物园" },
+                    { name: "冬奥会场馆", description: "2014年冬奥会遗产" },
+                    { name: "高加索山脉", description: "壮丽的山地风光" }
+                ],
+                foodCulture: "索契美食融合了地中海和高加索风味，以新鲜海鲜和亚热带水果为特色，口味清新。",
+                recommendedDishes: [
+                    { name: "黑海鱼汤", original: "Черноморская уха" },
+                    { name: "高加索烤肉", original: "Кавказский шашлык" },
+                    { name: "索契沙拉", original: "Сочинский салат" },
+                    { name: "亚热带水果", original: "Тропические фрукты" }
+                ],
+                history: {
+                    timeline: [
+                        { year: "1838年", event: "城市建立", description: "索契由俄罗斯建立，作为黑海沿岸的军事前哨。" },
+                        { year: "1896年", event: "成为度假地", description: "索契开始发展成为俄罗斯的度假胜地，吸引了众多游客。" },
+                        { year: "1934年", event: "斯大林别墅", description: "斯大林在索契建立了著名的别墅，使这座城市成为苏联领导人的度假地。" },
+                        { year: "1961年", event: "成为疗养地", description: "索契正式成为苏联的疗养地，建立了众多疗养院和度假村。" },
+                        { year: "2014年", event: "冬奥会", description: "索契举办了2014年冬季奥运会，成为世界瞩目的焦点。" }
+                    ],
+                    funFacts: [
+                        { title: "俄罗斯夏都", content: "索契被称为俄罗斯的'夏都'，是俄罗斯最受欢迎的度假胜地。" },
+                        { title: "亚热带气候", content: "索契拥有俄罗斯唯一的亚热带气候，可以种植棕榈树和柑橘类水果。" },
+                        { title: "斯大林别墅", content: "斯大林在索契的别墅是著名的历史建筑，现在对游客开放。" },
+                        { title: "冬奥会遗产", content: "2014年冬奥会为索契留下了丰富的体育遗产，包括现代化的体育场馆。" }
+                    ]
+                }
+            },
+            "雅库茨克": {
+                intro: "雅库茨克是萨哈共和国的首府，是世界上最寒冷的城市之一。这座城市位于西伯利亚腹地，是研究极地文化的窗口。",
+                attractions: [
+                    { name: "永冻土博物馆", description: "展示永冻土科学" },
+                    { name: "萨哈国家博物馆", description: "展示萨哈文化" },
+                    { name: "勒拿河", description: "西伯利亚的重要河流" },
+                    { name: "极地研究站", description: "极地科学研究" }
+                ],
+                foodCulture: "雅库茨克美食体现了极地特色，以鱼类和野味为主，营养丰富，适合严寒气候。",
+                recommendedDishes: [
+                    { name: "勒拿河鱼汤", original: "Ленская уха" },
+                    { name: "驯鹿肉", original: "Оленина" },
+                    { name: "极地鱼", original: "Полярная рыба" },
+                    { name: "冻鱼", original: "Строганина" }
+                ],
+                history: {
+                    timeline: [
+                        { year: "1632年", event: "城市建立", description: "雅库茨克由俄罗斯哥萨克建立，作为勒拿河畔的军事前哨。" },
+                        { year: "1643年", event: "成为行政中心", description: "雅库茨克成为雅库茨克省的首府，管理整个西伯利亚东部地区。" },
+                        { year: "1851年", event: "雅库茨克省", description: "雅库茨克成为独立的省份，是俄罗斯最大的省份之一。" },
+                        { year: "1922年", event: "苏联时期", description: "雅库茨克成为苏联的重要城市，是西伯利亚地区的行政中心。" },
+                        { year: "1991年", event: "萨哈共和国", description: "苏联解体后，雅库茨克成为萨哈共和国的首府。" }
+                    ],
+                    funFacts: [
+                        { title: "世界最冷城市", content: "雅库茨克是世界上最寒冷的城市之一，冬季气温可降至-50°C以下。" },
+                        { title: "永冻土", content: "雅库茨克建在永冻土上，所有建筑都必须建在桩基上，以防止地面融化。" },
+                        { title: "钻石之都", content: "雅库茨克附近有丰富的钻石矿藏，是俄罗斯重要的钻石开采中心。" },
+                        { title: "极地研究", content: "雅库茨克是极地科学研究的重要基地，有多个国际研究机构。" }
+                    ]
+                }
+            },
+            "下诺夫哥罗德": {
+                intro: "下诺夫哥罗德位于伏尔加河与奥卡河交汇处，历史上以商业与工艺闻名，苏联时期曾更名为高尔基。",
+                attractions: [
+                    { name: "下诺夫哥罗德克里姆林宫", description: "城市历史与行政中心" },
+                    { name: "楚卡洛夫阶梯", description: "俯瞰伏尔加河的标志性阶梯" },
+                    { name: "展览会广场", description: "历史上的俄罗斯博览会所在地" },
+                    { name: "伏尔加河堤岸", description: "欣赏两河交汇风光" }
+                ],
+                foodCulture: "以河鲜与传统俄式菜肴为主，融合伏尔加流域的饮食特色。",
+                recommendedDishes: [
+                    { name: "伏尔加河鱼汤", original: "Волжская уха" },
+                    { name: "腌鲱鱼配土豆", original: "Селедка с картофелем" },
+                    { name: "俄式饺子", original: "Пельмени" },
+                    { name: "黑麦面包", original: "Ржаной хлеб" }
+                ],
+                history: {
+                    timeline: [
+                        { year: "13世纪", event: "早期定居", description: "因地理位置优越，成为重要的贸易据点。" },
+                        { year: "1817年", event: "尼日尼展会", description: "全俄展览会迁至此地，城市商业空前繁荣。" },
+                        { year: "1932年", event: "更名高尔基", description: "苏联时期为军事工业城市，对外封闭。" },
+                        { year: "1990年", event: "恢复旧名", description: "城市重新开放，对外联系恢复。" }
+                    ],
+                    funFacts: [
+                        { title: "两河交汇", content: "城市地标性地理景观可在高处一览无余。" },
+                        { title: "展会之城", content: "19世纪作为帝俄最重要的贸易展会城市之一。" }
+                    ]
+                }
+            },
+            "萨马拉": {
+                intro: "萨马拉位于伏尔加河畔，与日古里山相邻，既是工业重镇也是著名的滨河休闲城市。",
+                attractions: [
+                    { name: "伏尔加河堤岸", description: "俄罗斯最长的城市滨河步道之一" },
+                    { name: "萨马拉航天博物馆", description: "展示苏联航天工业历史" },
+                    { name: "日古里山国家公园", description: "自然风光与徒步路线" },
+                    { name: "斯大林地堡", description: "二战时期的地下指挥中心" }
+                ],
+                foodCulture: "河鲜与谷物为特色，啤酒文化与传统俄式家常菜并存。",
+                recommendedDishes: [
+                    { name: "黑鲈鱼料理", original: "Судак" },
+                    { name: "罗宋汤", original: "Борщ" },
+                    { name: "家常肉饼", original: "Котлета" },
+                    { name: "日古里啤酒", original: "Жигулёвское" }
+                ],
+                history: {
+                    timeline: [
+                        { year: "1586年", event: "建城", description: "作为伏尔加防线上的要塞城镇建立。" },
+                        { year: "19世纪", event: "商业发展", description: "成为伏尔加流域重要的贸易与工商业中心。" },
+                        { year: "1941年", event: "古比雪夫时期", description: "二战时临时政府办公地，战略地位突出。" },
+                        { year: "1991年", event: "恢复旧名", description: "苏联解体后恢复萨马拉名称。" }
+                    ],
+                    funFacts: [
+                        { title: "伏尔加风情", content: "夏季滨河步道是当地人最爱休闲之处。" },
+                        { title: "航天名城", content: "多型运载火箭部件在萨马拉制造。" }
+                    ]
+                }
+            },
+            "顿河畔罗斯托夫": {
+                intro: "顿河畔罗斯托夫是俄罗斯南部门户城市，位于顿河入海口附近，经济与交通发达。",
+                attractions: [
+                    { name: "顿河堤岸", description: "南俄风情的滨河长廊" },
+                    { name: "罗斯托夫竞技场", description: "2018年世界杯比赛场地" },
+                    { name: "普希金街", description: "城市文化与餐饮集中区" },
+                    { name: "中央市场", description: "体验南俄物产与美食" }
+                ],
+                foodCulture: "盛产河鲜与蔬果，融合高加索与南俄风味，口味浓郁。",
+                recommendedDishes: [
+                    { name: "顿河鱼汤", original: "Донская уха" },
+                    { name: "高加索烤肉", original: "Шашлык" },
+                    { name: "皮塔饼卷", original: "Лаваш" },
+                    { name: "酸奶黄瓜冷汤", original: "Окрошка" }
+                ],
+                history: {
+                    timeline: [
+                        { year: "1749年", event: "商埠设立", description: "设关税口岸，商贸兴起。" },
+                        { year: "1761年", event: "要塞建设", description: "建立罗斯托夫要塞，形成城市雏形。" },
+                        { year: "19-20世纪", event: "快速发展", description: "南俄重要工业与交通中心。" },
+                        { year: "2018年", event: "世界杯赛城", description: "承办世界杯比赛，城市基础设施升级。" }
+                    ],
+                    funFacts: [
+                        { title: "南俄名片", content: "被称作“顿河之都”，美食与热情著称。" },
+                        { title: "通江达海", content: "经顿河-顿河口通向亚速海与黑海。" }
+                    ]
+                }
+            },
+            "克拉斯诺亚尔斯克": {
+                intro: "克拉斯诺亚尔斯克位于叶尼塞河畔，是西伯利亚东部的工业与交通中心，风光壮丽。",
+                attractions: [
+                    { name: "斯托尔比自然保护区", description: "花岗岩柱群徒步与攀岩胜地" },
+                    { name: "叶尼塞河滨", description: "城市与大河的交响" },
+                    { name: "白海军桥/公社桥", description: "城市地标桥梁景观" },
+                    { name: "区域博物馆", description: "了解地方自然与人文" }
+                ],
+                foodCulture: "以野味、蘑菇与河鱼为主，典型的西伯利亚滋补型饮食。",
+                recommendedDishes: [
+                    { name: "叶尼塞河鱼", original: "Енисейская рыба" },
+                    { name: "蘑菇奶油汤", original: "Суп с грибами" },
+                    { name: "西伯利亚饺子", original: "Пельмени" },
+                    { name: "蜂蜜浆果", original: "Ягоды с мёдом" }
+                ],
+                history: {
+                    timeline: [
+                        { year: "1628年", event: "要塞建立", description: "作为叶尼塞河上的军事据点建立。" },
+                        { year: "1895年", event: "大铁路时代", description: "西伯利亚大铁路贯通后迅速发展。" },
+                        { year: "苏联时期", event: "工业化", description: "形成冶金与能源工业体系。" },
+                        { year: "21世纪", event: "现代化", description: "推动生态与城市更新。" }
+                    ],
+                    funFacts: [
+                        { title: "柱石之城", content: "“斯托尔比”是城市户外运动的象征。" },
+                        { title: "大河之城", content: "叶尼塞河是世界流量最大的河流之一。" }
+                    ]
+                }
+            },
+            "伊尔库茨克": {
+                intro: "伊尔库茨克靠近贝加尔湖，是西伯利亚文化与交通中心，被称为“东方的巴黎”。",
+                attractions: [
+                    { name: "130街区", description: "历史木屋街区与餐饮集群" },
+                    { name: "安加拉河滨", description: "贯穿城市的母亲河" },
+                    { name: "十二月党人博物馆", description: "了解流放历史" },
+                    { name: "喀山圣母大教堂", description: "精美的宗教建筑" }
+                ],
+                foodCulture: "贝加尔湖区以欧姆里鱼等湖鲜闻名，兼具俄式与西伯利亚风味。",
+                recommendedDishes: [
+                    { name: "欧姆里熏鱼", original: "Омуль" },
+                    { name: "贝加尔湖鱼汤", original: "Байкальская уха" },
+                    { name: "杂粮粥", original: "Каша" },
+                    { name: "蜂蜜馅饼", original: "Пирог с мёдом" }
+                ],
+                history: {
+                    timeline: [
+                        { year: "1661年", event: "要塞建立", description: "作为连接贝加尔湖与远东的军事与贸易节点。" },
+                        { year: "19世纪", event: "流放地", description: "十二月党人等政治犯被流放至此，文化影响深远。" },
+                        { year: "1898年", event: "大铁路通达", description: "西伯利亚大铁路带动城市繁荣。" },
+                        { year: "20世纪", event: "工业化", description: "形成木材与能源等产业。" }
+                    ],
+                    funFacts: [
+                        { title: "贝加尔明珠", content: "距离世界最深淡水湖贝加尔湖仅数十公里。" },
+                        { title: "木屋之美", content: "传统西伯利亚雕花木屋遍布老城街区。" }
+                    ]
+                }
+            }
+        };
+
+        // 从URL参数获取城市信息
+        function getCityFromURL() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return {
+                title: urlParams.get('title') || '莫斯科',
+                count: urlParams.get('count') || '45',
+                tag: urlParams.get('tag') || '中部地区',
+                img: urlParams.get('img') || 'https://images.unsplash.com/photo-1544198365-ccfd2d0f1c03?q=80&w=1200&auto=format&fit=crop'
+            };
+        }
+
+        // 获取美食详细信息
+        function getDishDetails(dishName) {
+            const dishData = {
+                '红菜汤': {
+                    rating: '4.8',
+                    time: '45分钟',
+                    img: 'https://images.unsplash.com/photo-1597314875171-9ff9ef1cfe4b?q=80&w=1200&auto=format&fit=crop'
+                },
+                '俄式饺子': {
+                    rating: '4.9',
+                    time: '60分钟',
+                    img: 'https://images.unsplash.com/photo-1563245372-f21724e3856e?q=80&w=1200&auto=format&fit=crop'
+                },
+                '俄式薄饼': {
+                    rating: '4.7',
+                    time: '30分钟',
+                    img: 'https://images.unsplash.com/photo-1587303431041-5f0e9d7db114?q=80&w=1200&auto=format&fit=crop'
+                },
+                '莫斯科烤鸭': {
+                    rating: '4.6',
+                    time: '90分钟',
+                    img: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=1200&auto=format&fit=crop'
+                },
+                '鱼子酱': {
+                    rating: '4.9',
+                    time: '10分钟',
+                    img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?q=80&w=1200&auto=format&fit=crop'
+                },
+                '鱼汤': {
+                    rating: '4.5',
+                    time: '40分钟',
+                    img: 'https://images.unsplash.com/photo-1505575972945-2803d6cc56f3?q=80&w=1200&auto=format&fit=crop'
+                },
+                '圣彼得堡沙拉': {
+                    rating: '4.4',
+                    time: '20分钟',
+                    img: 'https://images.unsplash.com/photo-1587303431041-5f0e9d7db114?q=80&w=1200&auto=format&fit=crop'
+                },
+                '俄式蛋糕': {
+                    rating: '4.6',
+                    time: '120分钟',
+                    img: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=1200&auto=format&fit=crop'
+                },
+                '鞑靼烤肉': {
+                    rating: '4.7',
+                    time: '50分钟',
+                    img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?q=80&w=1200&auto=format&fit=crop'
+                },
+                '马肉香肠': {
+                    rating: '4.3',
+                    time: '80分钟',
+                    img: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=1200&auto=format&fit=crop'
+                },
+                '喀山饺子': {
+                    rating: '4.5',
+                    time: '70分钟',
+                    img: 'https://images.unsplash.com/photo-1563245372-f21724e3856e?q=80&w=1200&auto=format&fit=crop'
+                },
+                '蜂蜜蛋糕': {
+                    rating: '4.8',
+                    time: '150分钟',
+                    img: 'https://images.unsplash.com/photo-1587303431041-5f0e9d7db114?q=80&w=1200&auto=format&fit=crop'
+                },
+                '乌拉尔鱼汤': {
+                    rating: '4.6',
+                    time: '35分钟',
+                    img: 'https://images.unsplash.com/photo-1505575972945-2803d6cc56f3?q=80&w=1200&auto=format&fit=crop'
+                },
+                '野味烤肉': {
+                    rating: '4.8',
+                    time: '60分钟',
+                    img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?q=80&w=1200&auto=format&fit=crop'
+                },
+                '乌拉尔饺子': {
+                    rating: '4.4',
+                    time: '65分钟',
+                    img: 'https://images.unsplash.com/photo-1563245372-f21724e3856e?q=80&w=1200&auto=format&fit=crop'
+                },
+                '山珍炖菜': {
+                    rating: '4.5',
+                    time: '85分钟',
+                    img: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=1200&auto=format&fit=crop'
+                },
+                '西伯利亚鱼汤': {
+                    rating: '4.7',
+                    time: '30分钟',
+                    img: 'https://images.unsplash.com/photo-1505575972945-2803d6cc56f3?q=80&w=1200&auto=format&fit=crop'
+                },
+                '鲑鱼料理': {
+                    rating: '4.9',
+                    time: '25分钟',
+                    img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?q=80&w=1200&auto=format&fit=crop'
+                },
+                '西伯利亚饺子': {
+                    rating: '4.6',
+                    time: '75分钟',
+                    img: 'https://images.unsplash.com/photo-1563245372-f21724e3856e?q=80&w=1200&auto=format&fit=crop'
+                },
+                '野莓果酱': {
+                    rating: '4.5',
+                    time: '45分钟',
+                    img: 'https://images.unsplash.com/photo-1587303431041-5f0e9d7db114?q=80&w=1200&auto=format&fit=crop'
+                },
+                '帝王蟹': {
+                    rating: '4.9',
+                    time: '15分钟',
+                    img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?q=80&w=1200&auto=format&fit=crop'
+                },
+                '海参': {
+                    rating: '4.4',
+                    time: '20分钟',
+                    img: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=1200&auto=format&fit=crop'
+                },
+                '远东鱼汤': {
+                    rating: '4.6',
+                    time: '40分钟',
+                    img: 'https://images.unsplash.com/photo-1505575972945-2803d6cc56f3?q=80&w=1200&auto=format&fit=crop'
+                },
+                '海胆': {
+                    rating: '4.7',
+                    time: '5分钟',
+                    img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?q=80&w=1200&auto=format&fit=crop'
+                },
+                '黑海鱼汤': {
+                    rating: '4.5',
+                    time: '35分钟',
+                    img: 'https://images.unsplash.com/photo-1505575972945-2803d6cc56f3?q=80&w=1200&auto=format&fit=crop'
+                },
+                '高加索烤肉': {
+                    rating: '4.8',
+                    time: '55分钟',
+                    img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?q=80&w=1200&auto=format&fit=crop'
+                },
+                '索契沙拉': {
+                    rating: '4.3',
+                    time: '15分钟',
+                    img: 'https://images.unsplash.com/photo-1587303431041-5f0e9d7db114?q=80&w=1200&auto=format&fit=crop'
+                },
+                '亚热带水果': {
+                    rating: '4.6',
+                    time: '10分钟',
+                    img: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=1200&auto=format&fit=crop'
+                },
+                '勒拿河鱼汤': {
+                    rating: '4.7',
+                    time: '30分钟',
+                    img: 'https://images.unsplash.com/photo-1505575972945-2803d6cc56f3?q=80&w=1200&auto=format&fit=crop'
+                },
+                '驯鹿肉': {
+                    rating: '4.8',
+                    time: '45分钟',
+                    img: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=1200&auto=format&fit=crop'
+                },
+                '极地鱼': {
+                    rating: '4.6',
+                    time: '20分钟',
+                    img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?q=80&w=1200&auto=format&fit=crop'
+                },
+                '冻鱼': {
+                    rating: '4.5',
+                    time: '5分钟',
+                    img: 'https://images.unsplash.com/photo-1505575972945-2803d6cc56f3?q=80&w=1200&auto=format&fit=crop'
+                }
+            };
+            
+            return dishData[dishName] || {
+                rating: '4.5',
+                time: '30分钟',
+                img: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=1200&auto=format&fit=crop'
+            };
+        }
+
+        // 渲染城市详情
+        function renderCityDetail() {
+            const cityInfo = getCityFromURL();
+            const cityData = cityDetails[cityInfo.title] || cityDetails['莫斯科'];
+
+            // 更新页面标题和基本信息
+            document.getElementById('city-title').textContent = cityInfo.title;
+            document.getElementById('city-description').textContent = `探索${cityInfo.title}的独特魅力`;
+            document.getElementById('city-image').src = cityInfo.img;
+            document.getElementById('city-image').alt = cityInfo.title;
+            document.getElementById('city-intro').textContent = cityData.intro;
+            document.getElementById('city-region').textContent = cityInfo.tag;
+            document.getElementById('dish-count').textContent = `${cityInfo.count} 道菜`;
+            document.getElementById('food-culture').textContent = cityData.foodCulture;
+
+            // 渲染景点
+            const attractionsContainer = document.getElementById('attractions');
+            attractionsContainer.innerHTML = '';
+            cityData.attractions.forEach(attraction => {
+                const attractionElement = document.createElement('div');
+                attractionElement.className = 'attraction';
+                attractionElement.style.cursor = 'pointer';
+                attractionElement.innerHTML = `
+                    <h3>${attraction.name}</h3>
+                    <p>${attraction.description}</p>
+                `;
+                
+                // 添加点击事件
+                attractionElement.addEventListener('click', () => {
+                    const params = new URLSearchParams({
+                        name: attraction.name,
+                        description: attraction.description,
+                        city: cityInfo.title
+                    });
+                    window.location.href = `attraction-detail.html?${params.toString()}`;
+                });
+                
+                attractionsContainer.appendChild(attractionElement);
+            });
+
+            // 渲染推荐美食
+            const dishesContainer = document.getElementById('recommended-dishes');
+            dishesContainer.innerHTML = '';
+            cityData.recommendedDishes.forEach(dish => {
+                const dishElement = document.createElement('div');
+                dishElement.className = 'dish-item';
+                dishElement.style.cursor = 'pointer';
+                dishElement.innerHTML = `
+                    <h4>${dish.name}</h4>
+                    <p>${dish.original}</p>
+                `;
+                
+                // 添加点击事件
+                dishElement.addEventListener('click', () => {
+                    // 根据美食名称获取对应的详情数据
+                    const dishDetails = getDishDetails(dish.name);
+                    const params = new URLSearchParams({
+                        title: dish.name,
+                        original: dish.original,
+                        rating: dishDetails.rating,
+                        time: dishDetails.time,
+                        img: dishDetails.img
+                    });
+                    window.location.href = `dish-detail.html?${params.toString()}`;
+                });
+                
+                dishesContainer.appendChild(dishElement);
+            });
+
+            // 渲染评论
+            const commentsContainer = document.getElementById('comments-section');
+            commentsContainer.innerHTML = '';
+            const cityComments = commentsData[cityInfo.title] || [];
+            cityComments.forEach(comment => {
+                const commentElement = document.createElement('div');
+                commentElement.className = 'comment';
+                commentElement.innerHTML = `
+                    <div class="comment-header">
+                        <div class="comment-avatar">${comment.avatar}</div>
+                        <div class="comment-user">${comment.user}</div>
+                        <div class="comment-rating">${comment.rating}</div>
+                    </div>
+                    <div class="comment-content">${comment.content}</div>
+                    <div class="comment-date">${comment.date}</div>
+                `;
+                commentsContainer.appendChild(commentElement);
+            });
+
+            // 渲染历史时间线
+            if (cityData.history && cityData.history.timeline) {
+                const timelineContainer = document.getElementById('history-timeline');
+                timelineContainer.innerHTML = '';
+                cityData.history.timeline.forEach(item => {
+                    const timelineElement = document.createElement('div');
+                    timelineElement.className = 'timeline-item';
+                    timelineElement.innerHTML = `
+                        <div class="timeline-year">${item.year}</div>
+                        <div class="timeline-content">
+                            <div class="timeline-event">${item.event}</div>
+                            <div class="timeline-description">${item.description}</div>
+                        </div>
+                    `;
+                    timelineContainer.appendChild(timelineElement);
+                });
+            }
+
+            // 渲染有趣史实
+            if (cityData.history && cityData.history.funFacts) {
+                const factsContainer = document.getElementById('fun-facts');
+                factsContainer.innerHTML = '';
+                cityData.history.funFacts.forEach(fact => {
+                    const factElement = document.createElement('div');
+                    factElement.className = 'fact-item';
+                    factElement.innerHTML = `
+                        <div class="fact-title">${fact.title}</div>
+                        <div class="fact-content">${fact.content}</div>
+                    `;
+                    factsContainer.appendChild(factElement);
+                });
+            }
+        }
+
+        // 主题切换
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+
+        // 语言切换
+        function toggleLanguage() {
+            // 这里可以添加多语言支持
+            console.log('语言切换功能');
+        }
+
+        // Chatbot功能
+        let bubbleInterval;
+        const bubbleMessages = [
+            // 美食介绍
+            '您知道红菜汤是俄罗斯的国汤吗？',
+            '俄式饺子比中国饺子更大更厚实！',
+            '俄式薄饼可以配鱼子酱！',
+            '俄罗斯的蜂蜜蛋糕很受欢迎！',
+            '西伯利亚的鱼汤特别鲜美！',
+            '乌拉尔地区的野味很有特色！',
+            '俄式烤肉配伏特加最棒！',
+            '俄罗斯的鱼子酱世界闻名！',
+            
+            // 城市介绍
+            '莫斯科是俄罗斯的首都，红场和克里姆林宫是必游景点！',
+            '圣彼得堡被誉为"北方威尼斯"，涅瓦河穿城而过！',
+            '喀山是鞑靼斯坦的首府，伊斯兰文化与东正教和谐共存！',
+            '叶卡捷琳堡是乌拉尔地区的中心城市，欧亚分界线在此！',
+            '新西伯利亚是西伯利亚的科技中心，年轻而充满活力！',
+            '符拉迪沃斯托克面向太平洋，是连接东西方的重要桥梁！',
+            '索契是俄罗斯的度假胜地，2014年冬奥会举办地！',
+            '雅库茨克是世界上最寒冷的城市之一，极地文化独特！',
+            
+            // 景点介绍
+            '红场是莫斯科的心脏，见证了俄罗斯的历史变迁！',
+            '克里姆林宫是俄罗斯总统府，建筑宏伟壮观！',
+            '圣瓦西里大教堂色彩斑斓，是莫斯科的地标建筑！',
+            '冬宫是世界四大博物馆之一，艺术珍品无数！',
+            '涅瓦大街是圣彼得堡的主要街道，欧洲风情浓郁！',
+            '贝加尔湖是世界上最深的淡水湖，景色绝美！',
+            '高加索山脉雄伟壮丽，是登山爱好者的天堂！',
+            '勒拿河是西伯利亚的母亲河，孕育了丰富的文化！',
+            
+            // 文化介绍
+            '俄罗斯文学世界闻名，托尔斯泰、陀思妥耶夫斯基是文学巨匠！',
+            '俄罗斯芭蕾舞享誉世界，天鹅湖是最著名的作品！',
+            '俄罗斯音乐家柴可夫斯基创作了许多经典作品！',
+            '俄罗斯的东正教教堂建筑精美，金顶闪闪发光！',
+            '俄罗斯的套娃是传统工艺品，色彩鲜艳！',
+            '俄罗斯的伏特加酒精度很高，是国酒！',
+            '俄罗斯的冰雕艺术在冬季特别美丽！',
+            '俄罗斯的民间舞蹈热情奔放，充满活力！'
+        ];
+
+        function showRandomBubble() {
+            const randomMessage = bubbleMessages[Math.floor(Math.random() * bubbleMessages.length)];
+            document.getElementById('bubbleText').textContent = randomMessage;
+            document.getElementById('chatbotBubble').classList.remove('hide');
+            document.getElementById('chatbotBubble').classList.add('show');
+        }
+
+        function hideBubble() {
+            document.getElementById('chatbotBubble').classList.remove('show');
+            document.getElementById('chatbotBubble').classList.add('hide');
+        }
+
+        function toggleChatbot() {
+            const chatbotWindow = document.getElementById('chatbotWindow');
+            chatbotWindow.classList.toggle('show');
+        }
+
+        function closeChatbot() {
+            const chatbotWindow = document.getElementById('chatbotWindow');
+            chatbotWindow.classList.remove('show');
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatbotInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            // 添加用户消息
+            addMessage(message, 'user');
+            input.value = '';
+
+            // 模拟机器人回复
+            setTimeout(() => {
+                const responses = [
+                    '这是一个很有趣的问题！让我为您详细介绍...',
+                    '关于这个问题，我可以为您提供一些信息...',
+                    '您提到的这个方面确实很有特色！',
+                    '这是一个很好的问题，让我来回答您...',
+                    '关于俄罗斯文化，这确实是一个重要的话题...'
+                ];
+                const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                addMessage(randomResponse, 'bot');
+            }, 1000);
+        }
+
+        function addMessage(content, sender) {
+            const messagesContainer = document.getElementById('chatbotMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            messageDiv.innerHTML = `
+                <div class="message-content">${content}</div>
+            `;
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // 应用保存的主题
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.body.setAttribute('data-theme', savedTheme);
+
+            // 渲染城市详情
+            renderCityDetail();
+
+            // 绑定事件
+            document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+            document.getElementById('lang-toggle').addEventListener('click', toggleLanguage);
+
+            // Chatbot事件
+            document.getElementById('chatbotToggle').addEventListener('click', toggleChatbot);
+            document.getElementById('chatbotClose').addEventListener('click', closeChatbot);
+            document.getElementById('chatbotSend').addEventListener('click', sendMessage);
+            document.getElementById('chatbotInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+
+            // 启动气泡消息
+            bubbleInterval = setInterval(showRandomBubble, 10000);
+        });
+    </script>
+</body>
+</html>
